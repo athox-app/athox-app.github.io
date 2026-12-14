@@ -1,0 +1,53 @@
+﻿{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-12T00:00:00Z",
+  "title": "Design System: athox",
+  "extensions": {
+    "native": {
+      "platform": "adaptive",
+      "mode": "operate",
+      "framework": "Flutter Material 3 with Cupertino icons",
+      "sources": [
+        "lib/core/theme.dart",
+        "lib/core/brand.dart",
+        "lib/app.dart",
+        "lib/features/missions/ui/mission_editor.dart",
+        "lib/features/progress/ui/progress_card.dart",
+        "lib/features/progress/ui/celebration.dart"
+      ],
+      "units": "Frontmatter px values represent Flutter logical pixels; system text scaling remains enabled.",
+      "navigation": "White bottom-navigation icons, including the selected icon on the purple indicator.",
+      "layout": {
+        "contentMaxWidthDp": 760,
+        "editorMaxWidthDp": 680,
+        "toolbarHeightDp": 72,
+        "buttonMinimumSizeDp": [48, 52]
+      },
+      "preview": "Native code is authoritative. Widget render captures in .impeccable/review are not emulator captures; HTML component previews are not supplied."
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "progress",
+        "value": "650ms, Curves.easeOutCubic",
+        "purpose": "XP progress; zero duration when MediaQuery.disableAnimations is true."
+      },
+      {
+        "name": "level",
+        "value": "450ms",
+        "purpose": "AnimatedSwitcher level change; zero duration when MediaQuery.disableAnimations is true."
+      },
+      {
+        "name": "confetti",
+        "value": "1800ms",
+        "purpose": "Level-up dialog; controller does not start when MediaQuery.disableAnimations is true."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "navigation-rail",
+        "value": "720dp"
+      }
+    ]
+  }
+}

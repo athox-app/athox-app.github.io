@@ -1,0 +1,58 @@
+import 'package:flutter/cupertino.dart';
+import '../l10n/app_localizations.dart';
+import '../features/missions/domain/mission.dart';
+import '../features/progress/domain/game.dart';
+
+extension AppLabels on AppLocalizations {
+  String stat(LifeStat s) => switch (s) {
+    LifeStat.health => health,
+    LifeStat.mind => mind,
+    LifeStat.social => social,
+    LifeStat.money => money,
+    LifeStat.creativity => creativity,
+  };
+  String cadence(Cadence c) => switch (c) {
+    Cadence.daily => daily,
+    Cadence.weekly => weekly,
+    Cadence.once => once,
+  };
+  String cadenceHelp(Cadence c) => switch (c) {
+    Cadence.daily => dailyHelp,
+    Cadence.weekly => weeklyHelp,
+    Cadence.once => onceHelp,
+  };
+  String effort(Difficulty d) => switch (d) {
+    Difficulty.light => light,
+    Difficulty.medium => medium,
+    Difficulty.ambitious => ambitious,
+  };
+  String badgeTitle(BadgeId b) => switch (b) {
+    BadgeId.first => badgeFirst,
+    BadgeId.ten => badgeTen,
+    BadgeId.consistent => badgeConsistent,
+    BadgeId.explorer => badgeExplorer,
+    BadgeId.levelFive => badgeLevelFive,
+  };
+  String badgeBody(BadgeId b) => switch (b) {
+    BadgeId.first => badgeFirstBody,
+    BadgeId.ten => badgeTenBody,
+    BadgeId.consistent => badgeConsistentBody,
+    BadgeId.explorer => badgeExplorerBody,
+    BadgeId.levelFive => badgeLevelFiveBody,
+  };
+}
+
+IconData statIcon(LifeStat s) => switch (s) {
+  LifeStat.health => CupertinoIcons.heart,
+  LifeStat.mind => CupertinoIcons.book,
+  LifeStat.social => CupertinoIcons.person_2,
+  LifeStat.money => CupertinoIcons.creditcard,
+  LifeStat.creativity => CupertinoIcons.lightbulb,
+};
+IconData badgeIcon(BadgeId b) => switch (b) {
+  BadgeId.first => CupertinoIcons.flag,
+  BadgeId.ten => CupertinoIcons.bolt,
+  BadgeId.consistent => CupertinoIcons.flame,
+  BadgeId.explorer => CupertinoIcons.compass,
+  BadgeId.levelFive => CupertinoIcons.star,
+};

@@ -1,0 +1,38 @@
+import 'dart:async';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../missions/domain/mission.dart';
+import '../data/game_repository.dart';
+import '../domain/game.dart';
+
+final repositoryProvider = Provider<GameRepository>(
+  (ref) => throw UnimplementedError(),
+);
+final gameProvider = NotifierProvider<GameController, GameState>(
+  GameController.new,
+);
+
+class GameController extends Notifier<GameState> {
+  Future<void> _tail = Future.value();
+  @override
+  GameState build() => ref.read(repositoryProvider).load();
+  Future<void> _commit(GameState Function(GameState) transform) {
+    final result = _tail.then((_) async {
+      final next = transform(state);
+      if (identical(next, state)) return;
+      await ref.read(repositoryProvider).save(next);
+      state = next;
+    });
+    _tail = result.catchError((Object _) {});
+    return result;
+  }
+
+  Future<void> add(Mission mission) => _commit((s) => s.add(mission));
+  Future<void> complete(String id, DateTime now) =>
+      _commit((s) => s.complete(id, now));
+  Future<void> archive(String id) => _commit((s) => s.archive(id));
+}
+
+final clockProvider = StreamProvider<DateTime>((ref) async* {
+  yield DateTime.now();
+  yield* Stream.periodic(const Duration(seconds: 15), (_) => DateTime.now());
+});

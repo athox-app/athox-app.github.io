@@ -1,0 +1,173 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'core/brand.dart';
+import 'core/theme.dart';
+import 'features/missions/ui/mission_editor.dart';
+import 'features/missions/ui/missions_page.dart';
+import 'features/profile/ui/profile_page.dart';
+import 'features/progress/ui/game_controller.dart';
+import 'features/progress/ui/celebration.dart';
+import 'features/progress/ui/today_page.dart';
+import 'l10n/app_localizations.dart';
+
+class AthoxApp extends StatefulWidget {
+  const AthoxApp({super.key});
+  @override
+  State<AthoxApp> createState() => _AthoxAppState();
+}
+
+class _AthoxAppState extends State<AthoxApp> {
+  late final GoRouter _router = GoRouter(
+    routes: [
+      ShellRoute(
+        builder: (context, state, child) =>
+            AppShell(path: state.uri.path, child: child),
+        routes: [
+          GoRoute(path: '/', builder: (_, _) => const TodayPage()),
+          GoRoute(path: '/missions', builder: (_, _) => const MissionsPage()),
+          GoRoute(path: '/profile', builder: (_, _) => const ProfilePage()),
+        ],
+      ),
+      GoRoute(path: '/new', builder: (_, _) => const MissionEditor()),
+    ],
+  );
+  @override
+  void dispose() {
+    _router.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp.router(
+    title: 'Athox',
+    debugShowCheckedModeBanner: false,
+    theme: athoxTheme(),
+    locale: const Locale('es'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    routerConfig: _router,
+  );
+}
+
+class AppShell extends ConsumerStatefulWidget {
+  const AppShell({super.key, required this.path, required this.child});
+  final String path;
+  final Widget child;
+  @override
+  ConsumerState<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends ConsumerState<AppShell>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) ref.invalidate(clockProvider);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    ref.listen(gameProvider, (before, after) {
+      if (before == null ||
+          after.completions.length <= before.completions.length) {
+        return;
+      }
+      HapticFeedback.mediumImpact();
+      final badge = after.badges.difference(before.badges).isNotEmpty;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '${l.reward(after.xp - before.xp)}${badge ? '\n${l.newBadge}' : ''}',
+          ),
+        ),
+      );
+      if (after.level.level > before.level.level) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) showLevelUp(context, after.level.level);
+        });
+      }
+    });
+    final index = widget.path == '/missions'
+        ? 1
+        : widget.path == '/profile'
+        ? 2
+        : 0;
+    const icons = [
+      CupertinoIcons.square_grid_2x2,
+      CupertinoIcons.checkmark_alt_circle,
+      CupertinoIcons.person,
+    ];
+    final labels = [l.today, l.missions, l.profile];
+    void select(int i) => context.go(['/', '/missions', '/profile'][i]);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final expanded = constraints.maxWidth >= 720;
+        return Scaffold(
+          appBar: AppBar(
+            title: const AthoxLogo(),
+            titleSpacing: 24,
+            toolbarHeight: 72,
+          ),
+          body: SafeArea(
+            top: false,
+            child: Row(
+              children: [
+                if (expanded)
+                  NavigationRail(
+                    selectedIndex: index,
+                    onDestinationSelected: select,
+                    backgroundColor: Colors.black,
+                    indicatorColor: athoxPurple,
+                    labelType: NavigationRailLabelType.all,
+                    destinations: List.generate(
+                      3,
+                      (i) => NavigationRailDestination(
+                        icon: Icon(icons[i]),
+                        label: Text(labels[i]),
+                      ),
+                    ),
+                  ),
+                Expanded(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 760),
+                      child: widget.child,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          bottomNavigationBar: expanded
+              ? null
+              : NavigationBar(
+                  selectedIndex: index,
+                  onDestinationSelected: select,
+                  destinations: List.generate(
+                    3,
+                    (i) => NavigationDestination(
+                      icon: Icon(icons[i]),
+                      label: labels[i],
+                    ),
+                  ),
+                ),
+        );
+      },
+    );
+  }
+}
