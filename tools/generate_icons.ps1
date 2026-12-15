@@ -12,28 +12,22 @@ function Write-AthoxIcon([string]$Path, [int]$Size, [bool]$Round = $false) {
         $graphics.Clear([System.Drawing.Color]::Transparent)
         $graphics.FillEllipse([System.Drawing.Brushes]::Black, 0, 0, 1024, 1024)
     }
-    $pen = [System.Drawing.Pen]::new([System.Drawing.Color]::White, 23.04)
-    $pen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
-    $pen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
-    $pen.LineJoin = [System.Drawing.Drawing2D.LineJoin]::Round
-    foreach ($y in @(34,61)) {
-        $points = [System.Drawing.PointF[]]@(
-            [System.Drawing.PointF]::new((256+14*5.12),(256+($y+18)*5.12)),
-            [System.Drawing.PointF]::new(512,(256+$y*5.12)),
-            [System.Drawing.PointF]::new((256+86*5.12),(256+($y+18)*5.12)))
-        $graphics.DrawLines($pen, $points)
-    }
-    $purple = [System.Drawing.SolidBrush]::new([System.Drawing.ColorTranslator]::FromHtml('#5B16E8'))
-    $diamond = [System.Drawing.PointF[]]@(
-        [System.Drawing.PointF]::new(512,256), [System.Drawing.PointF]::new(558.08,307.2),
-        [System.Drawing.PointF]::new(512,358.4), [System.Drawing.PointF]::new(465.92,307.2))
-    $graphics.FillPolygon($purple, $diamond)
+    # Símbolo oficial (brand/symbol.svg): viewBox 266 265 1400 1400 dentro de una caja de 600px.
+    $k = 600.0/1400.0
+    function P([double]$x,[double]$y){ [System.Drawing.PointF]::new([single](212+($x-266)*$k),[single](212+($y-265)*$k)) }
+    $outer = [System.Drawing.Pen]::new([System.Drawing.Color]::White, 22)
+    $inner = [System.Drawing.Pen]::new([System.Drawing.Color]::White, 14)
+    foreach ($pn in @($outer,$inner)) { $pn.LineJoin = [System.Drawing.Drawing2D.LineJoin]::Miter; $pn.MiterLimit = 10 }
+    $graphics.DrawLines($outer, [System.Drawing.PointF[]]@((P 309 1476),(P 966 455),(P 1622 1476)))
+    $graphics.DrawLines($inner, [System.Drawing.PointF[]]@((P 564 1476),(P 966 772),(P 1368 1476)))
+    $purple = [System.Drawing.SolidBrush]::new([System.Drawing.ColorTranslator]::FromHtml("#5B16E8"))
+    $graphics.FillPolygon($purple, [System.Drawing.PointF[]]@((P 968 1095),(P 1143 1270),(P 968 1445),(P 793 1270)))
     $output = [System.Drawing.Bitmap]::new($Size,$Size)
     $resizer = [System.Drawing.Graphics]::FromImage($output)
     $resizer.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
     $resizer.DrawImage($bitmap,0,0,$Size,$Size)
     $output.Save($Path, [System.Drawing.Imaging.ImageFormat]::Png)
-    $resizer.Dispose(); $output.Dispose(); $purple.Dispose(); $pen.Dispose(); $graphics.Dispose(); $bitmap.Dispose()
+    $resizer.Dispose(); $output.Dispose(); $purple.Dispose(); $outer.Dispose(); $inner.Dispose(); $graphics.Dispose(); $bitmap.Dispose()
 }
 $densities = @{mdpi=48; hdpi=72; xhdpi=96; xxhdpi=144; xxxhdpi=192}
 foreach ($density in $densities.Keys) {
@@ -49,6 +43,7 @@ foreach ($item in $catalog.images) {
 }
 Write-AthoxIcon (Join-Path $projectRoot 'brand/app-icon.png') 1024
 Write-AthoxIcon (Join-Path $projectRoot 'brand/app-icon-round.png') 1024 $true
+Write-AthoxIcon (Join-Path $projectRoot 'site/icon.png') 512 $true
 $launchDirectory = Join-Path $projectRoot 'ios/Runner/Assets.xcassets/LaunchImage.imageset'
 Write-AthoxIcon (Join-Path $launchDirectory 'LaunchImage.png') 168
 Write-AthoxIcon (Join-Path $launchDirectory 'LaunchImage@2x.png') 336
