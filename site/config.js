@@ -1,6 +1,5 @@
-// Rellena con los datos de tu proyecto Supabase (la anon key es pública por diseño;
-// la seguridad la da la política RLS de supabase/feedback.sql).
+// La clave publishable es pública por diseño; la seguridad la da la política RLS de supabase/feedback.sql.
 window.ATHOX_CONFIG = {
-  supabaseUrl: '',
-  supabaseAnonKey: ''
+  supabaseUrl: 'https://wtrzxqxofkltrwzsmbzh.supabase.co',
+  supabaseAnonKey: 'sb_publishable_D96fzAYEpPVBsLddy8pjUg_B1ruwdtO'
 };
