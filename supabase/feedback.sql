@@ -13,3 +13,5 @@ alter table public.feedback enable row level security;
 -- Cualquiera puede ENVIAR; nadie puede leer con la anon key (se lee desde el panel).
 create policy "anon can insert feedback" on public.feedback
   for insert to anon with check (true);
+
+grant insert on public.feedback to anon;
