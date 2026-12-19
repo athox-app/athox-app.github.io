@@ -1,7 +1,11 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/fx.dart';
 import '../../../core/labels.dart';
+import '../../../core/luxe.dart';
 import '../../../core/theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../progress/ui/game_controller.dart';
@@ -64,6 +68,67 @@ class _SuggestionsPageState extends ConsumerState<SuggestionsPage> {
     }
   }
 
+  Widget _idea((String, LifeStat, Cadence, Difficulty) idea) {
+    final l = AppLocalizations.of(context);
+    final on = !_skipped.contains(idea.$1);
+    final color = statColor(idea.$2);
+    return Semantics(
+      button: true,
+      checked: on,
+      child: GestureDetector(
+        onTap: () {
+          HapticFeedback.selectionClick();
+          setState(() {
+            if (!_skipped.remove(idea.$1)) _skipped.add(idea.$1);
+          });
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.fromLTRB(24, 14, 14, 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(99),
+            gradient: LinearGradient(
+              colors: [
+                color.withValues(alpha: on ? .28 : .05),
+                const Color(0xE60C0C11),
+              ],
+            ),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(idea.$1, style: const TextStyle(fontSize: 16)),
+                    Text(
+                      '${l.cadence(idea.$3)} · ${l.xpAmount(idea.$4.xp)}',
+                      style: const TextStyle(color: athoxMuted, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 250),
+                transitionBuilder: (child, a) =>
+                    ScaleTransition(scale: a, child: child),
+                child: Icon(
+                  on
+                      ? CupertinoIcons.checkmark_circle_fill
+                      : CupertinoIcons.circle,
+                  key: ValueKey(on),
+                  size: 30,
+                  color: on ? champagne : athoxMuted,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -87,34 +152,28 @@ class _SuggestionsPageState extends ConsumerState<SuggestionsPage> {
                   ),
                   const SizedBox(height: 20),
                   Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: 6,
+                    runSpacing: 14,
                     children: [
                       for (final s in LifeStat.values)
-                        FilterChip(
-                          label: Text(l.stat(s)),
+                        AreaOrb(
+                          icon: statIcon(s),
+                          label: l.stat(s),
+                          color: statColor(s),
                           selected: _areas.contains(s),
-                          onSelected: (on) => setState(
-                            () => on ? _areas.add(s) : _areas.remove(s),
-                          ),
+                          onTap: () => setState(() {
+                            if (!_areas.remove(s)) _areas.add(s);
+                          }),
                         ),
                     ],
                   ),
-                  const SizedBox(height: 16),
-                  for (final idea in shown)
-                    CheckboxListTile(
-                      contentPadding: EdgeInsets.zero,
-                      value: !_skipped.contains(idea.$1),
-                      title: Text(idea.$1),
-                      subtitle: Text(
-                        '${l.cadence(idea.$3)} · ${l.xpAmount(idea.$4.xp)}',
-                        style: text.bodySmall,
-                      ),
-                      onChanged: (on) => setState(
-                        () => on!
-                            ? _skipped.remove(idea.$1)
-                            : _skipped.add(idea.$1),
-                      ),
+                  const SizedBox(height: 22),
+                  for (final (i, idea) in shown.indexed)
+                    Appear(
+                      key: ValueKey(idea.$1),
+                      order: i,
+                      child: _idea(idea),
                     ),
                 ],
               ),

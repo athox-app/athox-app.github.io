@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/fx.dart';
+import '../../../core/luxe.dart';
 import '../../../core/labels.dart';
 import '../../../core/theme.dart';
 import '../../../l10n/app_localizations.dart';
@@ -44,23 +45,13 @@ class _MissionsPageState extends ConsumerState<MissionsPage> {
           label: Text(l.newMission),
         ),
         const SizedBox(height: 24),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            ChoiceChip(
-              label: Text(l.all),
-              selected: _filter == null,
-              onSelected: (_) => setState(() => _filter = null),
-            ),
-            ...Cadence.values.map(
-              (c) => ChoiceChip(
-                label: Text(l.cadence(c)),
-                selected: _filter == c,
-                onSelected: (_) => setState(() => _filter = c),
-              ),
-            ),
+        Segmented<Cadence?>(
+          options: [
+            (null, l.all),
+            for (final c in Cadence.values) (c, l.cadence(c)),
           ],
+          value: _filter,
+          onChanged: (c) => setState(() => _filter = c),
         ),
         const SizedBox(height: 16),
         if (visible.isEmpty)

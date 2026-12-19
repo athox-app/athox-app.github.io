@@ -58,47 +58,13 @@ class _MissionEditorState extends ConsumerState<MissionEditor> {
     }
   }
 
-  Widget _area(LifeStat s) {
-    final l = AppLocalizations.of(context);
-    final on = _stat == s;
-    final color = statColor(s);
-    return Semantics(
-      button: true,
-      selected: on,
-      child: GestureDetector(
-        onTap: _saving
-            ? null
-            : () {
-                HapticFeedback.selectionClick();
-                setState(() => _stat = s);
-              },
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              width: 54,
-              height: 54,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: on ? color : Colors.transparent,
-                border: Border.all(color: color.withValues(alpha: .7)),
-                boxShadow: [
-                  BoxShadow(
-                    color: color.withValues(alpha: on ? .7 : 0),
-                    blurRadius: 22,
-                  ),
-                ],
-              ),
-              child: Icon(statIcon(s), color: on ? Colors.white : color),
-            ),
-            const SizedBox(height: 6),
-            Text(l.stat(s), style: const TextStyle(fontSize: 11)),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget _area(LifeStat s) => AreaOrb(
+    icon: statIcon(s),
+    label: AppLocalizations.of(context).stat(s),
+    color: statColor(s),
+    selected: _stat == s,
+    onTap: _saving ? null : () => setState(() => _stat = s),
+  );
 
   Widget _effort(Difficulty d, int gems) {
     final l = AppLocalizations.of(context);
@@ -201,21 +167,14 @@ class _MissionEditorState extends ConsumerState<MissionEditor> {
                     const SizedBox(height: 30),
                     Eyebrow(l.frequency),
                     const SizedBox(height: 14),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final c in Cadence.values)
-                          ChoiceChip(
-                            shape: const StadiumBorder(),
-                            showCheckmark: false,
-                            label: Text(l.cadence(c)),
-                            selected: _cadence == c,
-                            onSelected: _saving
-                                ? null
-                                : (_) => setState(() => _cadence = c),
-                          ),
+                    Segmented<Cadence>(
+                      options: [
+                        for (final c in Cadence.values) (c, l.cadence(c)),
                       ],
+                      value: _cadence,
+                      onChanged: _saving
+                          ? null
+                          : (c) => setState(() => _cadence = c),
                     ),
                     const SizedBox(height: 10),
                     Text(l.cadenceHelp(_cadence), style: text.bodySmall),

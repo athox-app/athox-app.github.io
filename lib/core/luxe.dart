@@ -375,3 +375,153 @@ class _Day extends CustomPainter {
   @override
   bool shouldRepaint(_Day old) => old.v != v;
 }
+
+/// Selector en cápsula: una sola pista y una píldora que se desliza.
+class Segmented<T> extends StatelessWidget {
+  const Segmented({
+    super.key,
+    required this.options,
+    required this.value,
+    required this.onChanged,
+  });
+  final List<(T, String)> options;
+  final T value;
+  final ValueChanged<T>? onChanged;
+  @override
+  Widget build(BuildContext context) {
+    final index = options.indexWhere((o) => o.$1 == value);
+    return Container(
+      height: 52,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(99),
+        color: const Color(0xCC121217),
+      ),
+      child: Stack(
+        children: [
+          AnimatedAlign(
+            duration: const Duration(milliseconds: 420),
+            curve: Curves.easeOutBack,
+            alignment: Alignment(-1 + 2 * index / (options.length - 1), 0),
+            child: FractionallySizedBox(
+              widthFactor: 1 / options.length,
+              heightFactor: 1,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(99),
+                  gradient: const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFFF6EBCF), Color(0xFFCDB98A)],
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: champagne.withValues(alpha: .3),
+                      blurRadius: 16,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Row(
+            children: [
+              for (final (option, label) in options)
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    selected: option == value,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: onChanged == null
+                          ? null
+                          : () {
+                              HapticFeedback.selectionClick();
+                              onChanged!(option);
+                            },
+                      child: Center(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: AnimatedDefaultTextStyle(
+                            duration: const Duration(milliseconds: 250),
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: option == value
+                                  ? FontWeight.w700
+                                  : FontWeight.w400,
+                              color: option == value
+                                  ? const Color(0xFF17130A)
+                                  : Colors.white70,
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                              ),
+                              child: Text(label),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Círculo de área: se enciende con su color al elegirlo.
+class AreaOrb extends StatelessWidget {
+  const AreaOrb({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.selected,
+    required this.onTap,
+  });
+  final IconData icon;
+  final String label;
+  final Color color;
+  final bool selected;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    selected: selected,
+    child: GestureDetector(
+      onTap: onTap == null
+          ? null
+          : () {
+              HapticFeedback.selectionClick();
+              onTap!();
+            },
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
+            width: 54,
+            height: 54,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: selected ? color : color.withValues(alpha: .12),
+              boxShadow: [
+                BoxShadow(
+                  color: color.withValues(alpha: selected ? .7 : 0),
+                  blurRadius: 22,
+                ),
+              ],
+            ),
+            child: Icon(icon, color: selected ? Colors.white : color),
+          ),
+          const SizedBox(height: 6),
+          Text(label, style: const TextStyle(fontSize: 11)),
+        ],
+      ),
+    ),
+  );
+}

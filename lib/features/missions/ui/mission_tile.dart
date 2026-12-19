@@ -97,11 +97,20 @@ class _MissionTileState extends ConsumerState<MissionTile> {
     final done = game.isDone(m, widget.now);
     final streak = game.missionStreak(m, widget.now).current;
     final color = statColor(m.stat);
-    return Container(
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: hairline)),
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 500),
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.fromLTRB(14, 14, 10, 14),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(38),
+        gradient: LinearGradient(
+          colors: [
+            (done ? athoxPurple : color).withValues(alpha: done ? .14 : .24),
+            const Color(0xE60C0C11),
+          ],
+          stops: const [0, .75],
+        ),
       ),
-      padding: const EdgeInsets.symmetric(vertical: 18),
       child: Material(
         type: MaterialType.transparency,
         child: Column(
@@ -116,10 +125,20 @@ class _MissionTileState extends ConsumerState<MissionTile> {
                   height: 48,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: done ? athoxPurple : Colors.transparent,
-                    border: Border.all(
-                      color: done ? champagne : color.withValues(alpha: .7),
+                    gradient: RadialGradient(
+                      center: const Alignment(-.4, -.5),
+                      colors: done
+                          ? [const Color(0xFF8F5BFF), athoxPurple]
+                          : [Color.lerp(color, Colors.white, .45)!, color],
                     ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: (done ? athoxPurple : color).withValues(
+                          alpha: done ? .25 : .55,
+                        ),
+                        blurRadius: 18,
+                      ),
+                    ],
                   ),
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 600),
@@ -129,7 +148,7 @@ class _MissionTileState extends ConsumerState<MissionTile> {
                     child: Icon(
                       done ? CupertinoIcons.checkmark_alt : statIcon(m.stat),
                       key: ValueKey(done),
-                      color: done ? Colors.white : color,
+                      color: Colors.white,
                       size: done ? 30 : 24,
                     ),
                   ),

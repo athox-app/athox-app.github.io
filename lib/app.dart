@@ -152,7 +152,7 @@ class _AppShellState extends ConsumerState<AppShell>
         ? 2
         : 0;
     const icons = [
-      CupertinoIcons.square_grid_2x2,
+      CupertinoIcons.sun_max,
       CupertinoIcons.checkmark_alt_circle,
       CupertinoIcons.person,
     ];
