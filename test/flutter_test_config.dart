@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'package:athox/core/fx.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -40,5 +41,6 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   await load('packages/cupertino_icons/CupertinoIcons', [
     packageRoot('cupertino_icons').resolve('assets/CupertinoIcons.ttf'),
   ]);
+  ambientMotion = false;
   await testMain();
 }

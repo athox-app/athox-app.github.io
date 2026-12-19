@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/fx.dart';
 import '../../../core/labels.dart';
 import '../../../core/theme.dart';
 import '../../../l10n/app_localizations.dart';
@@ -17,33 +19,48 @@ class MissionTile extends ConsumerStatefulWidget {
 
 class _MissionTileState extends ConsumerState<MissionTile> {
   bool _busy = false;
-  Future<void> _complete() async {
+
+  Future<void> _run(Future<void> Function() action) async {
     if (_busy) return;
     final l = AppLocalizations.of(context);
-    final before = ref.read(gameProvider);
+    final messenger = ScaffoldMessenger.of(context);
     setState(() => _busy = true);
     try {
-      // Capture the real time at the action, not the last rendered clock tick.
-      final now = DateTime.now();
-      await ref.read(gameProvider.notifier).complete(widget.mission.id, now);
-      if (!mounted) return;
-      final after = ref.read(gameProvider);
-      if (after.completions.length == before.completions.length) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l.clockError)));
-        return;
-      }
+      await action();
     } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l.saveError)));
-      }
+      messenger.showSnackBar(SnackBar(content: Text(l.saveError)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
+
+  Future<void> _complete() => _run(() async {
+    final l = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final overlay = Overlay.of(context, rootOverlay: true).context;
+    final box = context.findRenderObject()! as RenderBox;
+    final at = box.localToGlobal(box.size.center(Offset.zero));
+    // La tarjeta puede cambiar de lista al completarse: referencias previas.
+    final container = ProviderScope.containerOf(context);
+    final before = container.read(gameProvider).completions.length;
+    // Capture the real time at the action, not the last rendered clock tick.
+    await container
+        .read(gameProvider.notifier)
+        .complete(widget.mission.id, DateTime.now());
+    if (container.read(gameProvider).completions.length == before) {
+      messenger.showSnackBar(SnackBar(content: Text(l.clockError)));
+    } else if (overlay.mounted) {
+      showBurst(overlay, at, '+${widget.mission.difficulty.xp} XP');
+    }
+  });
+
+  Future<void> _undo() => _run(() async {
+    HapticFeedback.selectionClick();
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    await ref
+        .read(gameProvider.notifier)
+        .undo(widget.mission.id, DateTime.now());
+  });
 
   Future<void> _archive() async {
     final l = AppLocalizations.of(context);
@@ -65,124 +82,143 @@ class _MissionTileState extends ConsumerState<MissionTile> {
       ),
     );
     if (yes != true || !mounted) return;
-    setState(() => _busy = true);
-    try {
-      await ref.read(gameProvider.notifier).archive(widget.mission.id);
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l.saveError)));
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+    await _run(
+      () => ref.read(gameProvider.notifier).archive(widget.mission.id),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
     final game = ref.watch(gameProvider);
     final m = widget.mission;
     final done = game.isDone(m, widget.now);
     final streak = game.missionStreak(m, widget.now).current;
+    final color = statColor(m.stat);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Pressable(
+        child: GlowCard(
+          accent: done ? athoxPurple : color,
+          glow: done,
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 4, right: 16),
-                child: Icon(
-                  statIcon(m.stat),
-                  size: 24,
-                  color: done ? athoxMuted : Colors.white,
-                ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      m.title,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: done ? athoxMuted : Colors.white,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 450),
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(done ? 24 : 15),
+                      color: done ? athoxPurple : color.withValues(alpha: .18),
+                    ),
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 600),
+                      switchInCurve: Curves.elasticOut,
+                      transitionBuilder: (child, a) =>
+                          ScaleTransition(scale: a, child: child),
+                      child: Icon(
+                        done ? CupertinoIcons.checkmark_alt : statIcon(m.stat),
+                        key: ValueKey(done),
+                        color: done ? Colors.white : color,
+                        size: done ? 30 : 24,
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${l.stat(m.stat)} · ${l.cadence(m.cadence)}',
-                      style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          m.title,
+                          style: text.titleMedium?.copyWith(
+                            color: done ? athoxMuted : Colors.white,
+                            decoration: done
+                                ? TextDecoration.lineThrough
+                                : null,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${l.stat(m.stat)} · ${l.cadence(m.cadence)}',
+                          style: text.bodySmall,
+                        ),
+                        if (streak > 1 && m.cadence != Cadence.once)
+                          Text(
+                            '🔥 ${l.streakPeriods(streak)}',
+                            style: text.bodySmall,
+                          ),
+                      ],
                     ),
-                    if (streak > 1 && m.cadence != Cadence.once)
-                      Text(
-                        l.streakPeriods(streak),
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                  ],
-                ),
-              ),
-              PopupMenuButton<String>(
-                tooltip: l.archive,
-                enabled: !_busy,
-                icon: const Icon(CupertinoIcons.ellipsis, size: 20),
-                itemBuilder: (_) => [
-                  PopupMenuItem(value: 'archive', child: Text(l.archive)),
+                  ),
+                  PopupMenuButton<String>(
+                    tooltip: l.archive,
+                    enabled: !_busy,
+                    icon: const Icon(CupertinoIcons.ellipsis, size: 20),
+                    itemBuilder: (_) => [
+                      PopupMenuItem(value: 'archive', child: Text(l.archive)),
+                    ],
+                    onSelected: (_) => _archive(),
+                  ),
                 ],
-                onSelected: (_) => _archive(),
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 16,
+                runSpacing: 10,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0x1AFFFFFF),
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                    child: Text(
+                      '+${l.xpAmount(m.difficulty.xp)}',
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  if (done)
+                    Wrap(
+                      spacing: 10,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(l.completed),
+                        if (game.canUndo(m, widget.now))
+                          TextButton.icon(
+                            onPressed: _busy ? null : _undo,
+                            style: TextButton.styleFrom(
+                              foregroundColor: const Color(0xFFB79BFF),
+                            ),
+                            icon: const Icon(
+                              CupertinoIcons.arrow_uturn_left,
+                              size: 16,
+                            ),
+                            label: Text(l.undo),
+                          ),
+                      ],
+                    )
+                  else
+                    FilledButton(
+                      onPressed: _busy ? null : _complete,
+                      child: Text(l.complete),
+                    ),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 16,
-              runSpacing: 12,
-              children: [
-                Text(
-                  '+${l.xpAmount(m.difficulty.xp)}',
-                  style: const TextStyle(fontWeight: FontWeight.w500),
-                ),
-                if (done)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    child: Wrap(
-                      spacing: 8,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        const Icon(
-                          CupertinoIcons.checkmark_alt_circle_fill,
-                          size: 18,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(l.completed),
-                      ],
-                    ),
-                  )
-                else
-                  FilledButton.tonal(
-                    onPressed: _busy ? null : _complete,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: athoxPurple,
-                      foregroundColor: Colors.white,
-                    ),
-                    child: _busy
-                        ? const SizedBox.square(
-                            dimension: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text(l.complete),
-                  ),
-              ],
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

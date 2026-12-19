@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'core/brand.dart';
+import 'core/fx.dart';
 import 'core/theme.dart';
 import 'features/missions/ui/mission_editor.dart';
 import 'features/missions/ui/missions_page.dart';
@@ -13,6 +14,22 @@ import 'features/progress/ui/game_controller.dart';
 import 'features/progress/ui/celebration.dart';
 import 'features/progress/ui/today_page.dart';
 import 'l10n/app_localizations.dart';
+
+Page<void> _fade(GoRouterState state, Widget child) => CustomTransitionPage(
+  key: state.pageKey,
+  child: child,
+  transitionDuration: const Duration(milliseconds: 280),
+  transitionsBuilder: (_, animation, _, child) => FadeTransition(
+    opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+    child: SlideTransition(
+      position: Tween(
+        begin: const Offset(0, .03),
+        end: Offset.zero,
+      ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)),
+      child: child,
+    ),
+  ),
+);
 
 class AthoxApp extends StatefulWidget {
   const AthoxApp({super.key});
@@ -27,9 +44,18 @@ class _AthoxAppState extends State<AthoxApp> {
         builder: (context, state, child) =>
             AppShell(path: state.uri.path, child: child),
         routes: [
-          GoRoute(path: '/', builder: (_, _) => const TodayPage()),
-          GoRoute(path: '/missions', builder: (_, _) => const MissionsPage()),
-          GoRoute(path: '/profile', builder: (_, _) => const ProfilePage()),
+          GoRoute(
+            path: '/',
+            pageBuilder: (_, s) => _fade(s, const TodayPage()),
+          ),
+          GoRoute(
+            path: '/missions',
+            pageBuilder: (_, s) => _fade(s, const MissionsPage()),
+          ),
+          GoRoute(
+            path: '/profile',
+            pageBuilder: (_, s) => _fade(s, const ProfilePage()),
+          ),
         ],
       ),
       GoRoute(path: '/suggest', builder: (_, _) => const SuggestionsPage()),
@@ -119,55 +145,71 @@ class _AppShellState extends ConsumerState<AppShell>
     return LayoutBuilder(
       builder: (context, constraints) {
         final expanded = constraints.maxWidth >= 720;
-        return Scaffold(
-          appBar: AppBar(
-            title: const AthoxLogo(),
-            titleSpacing: 24,
-            toolbarHeight: 72,
-          ),
-          body: SafeArea(
-            top: false,
-            child: Row(
-              children: [
-                if (expanded)
-                  NavigationRail(
-                    selectedIndex: index,
-                    onDestinationSelected: select,
-                    backgroundColor: Colors.black,
-                    indicatorColor: athoxPurple,
-                    labelType: NavigationRailLabelType.all,
-                    destinations: List.generate(
-                      3,
-                      (i) => NavigationRailDestination(
-                        icon: Icon(icons[i]),
-                        label: Text(labels[i]),
+        return AmbientBackground(
+          child: Scaffold(
+            backgroundColor: Colors.transparent,
+            extendBody: true,
+            appBar: AppBar(
+              backgroundColor: Colors.transparent,
+              scrolledUnderElevation: 0,
+              title: const AthoxLogo(),
+              titleSpacing: 24,
+              toolbarHeight: 72,
+            ),
+            body: SafeArea(
+              top: false,
+              bottom: false,
+              child: Row(
+                children: [
+                  if (expanded)
+                    NavigationRail(
+                      selectedIndex: index,
+                      onDestinationSelected: select,
+                      backgroundColor: Colors.black,
+                      indicatorColor: athoxPurple,
+                      labelType: NavigationRailLabelType.all,
+                      destinations: List.generate(
+                        3,
+                        (i) => NavigationRailDestination(
+                          icon: Icon(icons[i]),
+                          label: Text(labels[i]),
+                        ),
+                      ),
+                    ),
+                  Expanded(
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 760),
+                        child: widget.child,
                       ),
                     ),
                   ),
-                Expanded(
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 760),
-                      child: widget.child,
-                    ),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          bottomNavigationBar: expanded
-              ? null
-              : NavigationBar(
-                  selectedIndex: index,
-                  onDestinationSelected: select,
-                  destinations: List.generate(
-                    3,
-                    (i) => NavigationDestination(
-                      icon: Icon(icons[i]),
-                      label: labels[i],
+            bottomNavigationBar: expanded
+                ? null
+                : SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                      child: Glass(
+                        child: NavigationBar(
+                          height: 70,
+                          backgroundColor: Colors.transparent,
+                          selectedIndex: index,
+                          onDestinationSelected: select,
+                          destinations: List.generate(
+                            3,
+                            (i) => NavigationDestination(
+                              icon: Icon(icons[i]),
+                              label: labels[i],
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
-                ),
+          ),
         );
       },
     );

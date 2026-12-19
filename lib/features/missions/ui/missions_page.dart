@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/fx.dart';
 import '../../../core/labels.dart';
 import '../../../core/theme.dart';
 import '../../../l10n/app_localizations.dart';
@@ -31,7 +32,7 @@ class _MissionsPageState extends ConsumerState<MissionsPage> {
             ),
           );
     return ListView(
-      padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 130),
       children: [
         Text(l.missions, style: Theme.of(context).textTheme.headlineLarge),
         const SizedBox(height: 8),
@@ -70,14 +71,12 @@ class _MissionsPageState extends ConsumerState<MissionsPage> {
               style: const TextStyle(color: athoxMuted),
             ),
           ),
-        ...visible.map(
-          (m) => Column(
-            children: [
-              MissionTile(key: ValueKey(m.id), mission: m, now: now),
-              const Divider(height: 1),
-            ],
+        for (final (i, m) in visible.indexed)
+          Appear(
+            key: ValueKey(m.id),
+            order: i,
+            child: MissionTile(mission: m, now: now),
           ),
-        ),
       ],
     );
   }

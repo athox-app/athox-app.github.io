@@ -215,5 +215,10 @@
         "type": "int"
       }
     }
-  }
+  },
+  "undo": "Deshacer",
+  "doneToday": "Hechas hoy",
+  "xpToday": "XP hoy",
+  "doneShort": "Hechas",
+  "streakShort": "Racha"
 }

@@ -430,4 +430,19 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get undo => 'Deshacer';
+
+  @override
+  String get doneToday => 'Hechas hoy';
+
+  @override
+  String get xpToday => 'XP hoy';
+
+  @override
+  String get doneShort => 'Hechas';
+
+  @override
+  String get streakShort => 'Racha';
 }

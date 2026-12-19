@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../../../core/fx.dart';
 import '../../../core/labels.dart';
 import '../../../core/theme.dart';
 import '../../../l10n/app_localizations.dart';
@@ -17,12 +18,8 @@ class ClassCard extends StatelessWidget {
     final lifeClass = classFor(game);
     final values = LifeStat.values.map(game.statXp).toList();
     final top = math.max(100, values.reduce(math.max));
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: athoxSurface,
-        borderRadius: BorderRadius.circular(16),
-      ),
+    return GlowCard(
+      glow: lifeClass != null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -35,11 +32,18 @@ class ClassCard extends StatelessWidget {
           SizedBox(
             height: 240,
             child: ExcludeSemantics(
-              child: CustomPaint(
-                painter: _Radar(
-                  [for (final v in values) v / top],
-                  [for (final s in LifeStat.values) l.stat(s)],
-                  MediaQuery.textScalerOf(context),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: 1),
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 1300),
+                curve: Curves.elasticOut,
+                builder: (context, grow, _) => CustomPaint(
+                  painter: _Radar(
+                    [for (final v in values) v / top * grow],
+                    [for (final s in LifeStat.values) l.stat(s)],
+                    MediaQuery.textScalerOf(context),
+                  ),
                 ),
               ),
             ),

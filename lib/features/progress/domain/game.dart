@@ -106,6 +106,26 @@ class GameState {
     missions: missions.map((m) => m.id == id ? m.archive() : m).toList(),
     completions: completions,
   );
+
+  /// Solo se puede deshacer lo completado hoy, para no reescribir el pasado.
+  bool canUndo(Mission mission, DateTime now) =>
+      completions.any((c) => _undoable(c, mission, now)) &&
+      !completions.any((c) => c.day.compareTo(dayKey(now)) > 0);
+  bool _undoable(Completion c, Mission mission, DateTime now) =>
+      c.missionId == mission.id &&
+      c.period == periodKey(mission, now) &&
+      c.day == dayKey(now);
+  GameState undo(String id, DateTime now) {
+    final mission = missions.where((m) => m.id == id).firstOrNull;
+    if (mission == null || !canUndo(mission, now)) return this;
+    return GameState(
+      missions: missions,
+      completions: completions
+          .where((c) => !_undoable(c, mission, now))
+          .toList(),
+    );
+  }
+
   GameState complete(String id, DateTime now) {
     final mission = missions.where((m) => m.id == id).firstOrNull;
     if (mission == null || mission.archived || isDone(mission, now)) {

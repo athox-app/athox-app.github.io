@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/fx.dart';
 import '../../../core/labels.dart';
 import '../../../core/theme.dart';
 import '../../../l10n/app_localizations.dart';
@@ -19,15 +20,15 @@ class ProfilePage extends ConsumerWidget {
     final now = ref.watch(clockProvider).asData?.value ?? DateTime.now();
     final badges = game.badges;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(24, 8, 24, 40),
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 130),
       children: [
         Text(l.yourProgress, style: Theme.of(context).textTheme.headlineLarge),
         const SizedBox(height: 8),
         Text(l.profileSubtitle, style: const TextStyle(color: athoxMuted)),
         const SizedBox(height: 28),
-        ProgressCard(game: game),
+        Appear(child: ProgressCard(game: game)),
         const SizedBox(height: 16),
-        ClassCard(game: game),
+        Appear(order: 2, child: ClassCard(game: game)),
         const SizedBox(height: 24),
         _Metric(label: l.totalXp, value: '${game.xp}'),
         _Metric(
@@ -48,7 +49,7 @@ class ProfilePage extends ConsumerWidget {
               children: [
                 Row(
                   children: [
-                    Icon(statIcon(s), size: 20),
+                    Icon(statIcon(s), size: 20, color: statColor(s)),
                     const SizedBox(width: 12),
                     Expanded(child: Text(l.stat(s))),
                     Text(l.rank(xp ~/ 100 + 1)),
@@ -57,11 +58,13 @@ class ProfilePage extends ConsumerWidget {
                 const SizedBox(height: 10),
                 Semantics(
                   label: '${l.stat(s)}: ${l.xpAmount(xp)}',
-                  child: LinearProgressIndicator(
+                  child: GlowBar(
                     value: (xp % 100) / 100,
-                    minHeight: 3,
-                    color: athoxPurple,
-                    backgroundColor: const Color(0xFF353538),
+                    height: 9,
+                    colors: [
+                      statColor(s),
+                      Color.lerp(statColor(s), Colors.white, .45)!,
+                    ],
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -84,55 +87,28 @@ class ProfilePage extends ConsumerWidget {
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 12),
-        ...BadgeId.values.map((b) {
-          final unlocked = badges.contains(b);
-          return Semantics(
-            label: unlocked ? l.unlocked : l.locked,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: unlocked ? athoxPurple : athoxSurface,
-                    ),
-                    child: Icon(
-                      badgeIcon(b),
-                      size: 22,
-                      color: unlocked ? Colors.white : athoxMuted,
+        LayoutBuilder(
+          builder: (context, c) {
+            final columns = MediaQuery.textScalerOf(context).scale(1) > 1.2
+                ? 1
+                : 2;
+            final width = (c.maxWidth - (columns - 1) * 12) / columns;
+            return Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                for (final (i, b) in BadgeId.values.indexed)
+                  SizedBox(
+                    width: width,
+                    child: Appear(
+                      order: i,
+                      child: _Badge(badge: b, unlocked: badges.contains(b)),
                     ),
                   ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l.badgeTitle(b),
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          l.badgeBody(b),
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          unlocked ? l.unlocked : l.locked,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        }),
+              ],
+            );
+          },
+        ),
         const SizedBox(height: 24),
         const Divider(),
         ExpansionTile(
@@ -169,6 +145,56 @@ class ProfilePage extends ConsumerWidget {
           style: Theme.of(context).textTheme.bodySmall,
         ),
       ],
+    );
+  }
+}
+
+class _Badge extends StatelessWidget {
+  const _Badge({required this.badge, required this.unlocked});
+  final BadgeId badge;
+  final bool unlocked;
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return Pressable(
+      child: GlowCard(
+        glow: unlocked,
+        accent: unlocked ? athoxPurple : const Color(0xFF55555E),
+        padding: const EdgeInsets.all(14),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 150),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: unlocked ? athoxPurple : const Color(0xFF1D1D22),
+                ),
+                child: Icon(
+                  unlocked ? badgeIcon(badge) : CupertinoIcons.lock_fill,
+                  size: 22,
+                  color: unlocked ? Colors.white : athoxMuted,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(l.badgeTitle(badge), style: text.titleMedium),
+              const SizedBox(height: 4),
+              Text(l.badgeBody(badge), style: text.bodySmall),
+              const SizedBox(height: 6),
+              Text(
+                unlocked ? l.unlocked : l.locked,
+                style: text.bodySmall?.copyWith(
+                  color: unlocked ? const Color(0xFFB79BFF) : athoxMuted,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

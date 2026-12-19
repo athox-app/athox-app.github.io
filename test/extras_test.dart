@@ -29,6 +29,23 @@ void main() {
     );
   });
 
+  test('deshacer solo quita lo completado hoy', () {
+    const mission = Mission(
+      id: 'm',
+      title: 'Leer',
+      stat: LifeStat.mind,
+      cadence: Cadence.daily,
+      difficulty: Difficulty.light,
+    );
+    final today = DateTime(2026, 12, 19);
+    final game = GameState(missions: [mission]).complete('m', today);
+    expect(game.canUndo(mission, today), isTrue);
+    expect(game.undo('m', today).xp, 0);
+    final tomorrow = DateTime(2026, 12, 20);
+    expect(game.canUndo(mission, tomorrow), isFalse);
+    expect(game.undo('m', tomorrow).xp, 25);
+  });
+
   test('el jefe solo recibe daño de la semana y recuerda los derrotados', () {
     final game = GameState(
       completions: [

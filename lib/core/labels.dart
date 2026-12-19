@@ -71,6 +71,13 @@ extension AppLabels on AppLocalizations {
   };
 }
 
+Color statColor(LifeStat s) => switch (s) {
+  LifeStat.health => const Color(0xFFFF4D7D),
+  LifeStat.mind => const Color(0xFF4DA3FF),
+  LifeStat.social => const Color(0xFFFF8A3D),
+  LifeStat.money => const Color(0xFF3DDC97),
+  LifeStat.creativity => const Color(0xFFB77BFF),
+};
 IconData statIcon(LifeStat s) => switch (s) {
   LifeStat.health => CupertinoIcons.heart,
   LifeStat.mind => CupertinoIcons.book,

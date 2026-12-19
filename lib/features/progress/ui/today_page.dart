@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../../core/fx.dart';
 import '../../../core/theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../missions/ui/mission_tile.dart';
 import '../domain/extras.dart';
 import 'boss_card.dart';
+import 'dashboard.dart';
 import 'game_controller.dart';
 import 'progress_card.dart';
 
@@ -16,107 +18,134 @@ class TodayPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
     final now = ref.watch(clockProvider).asData?.value ?? DateTime.now();
     final game = ref.watch(gameProvider);
     final active = game.missions.where((m) => !m.archived).toList();
     final pending = active.where((m) => !game.isDone(m, now)).toList();
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
-      children: [
-        Text(
-          DateFormat.MMMMEEEEd('es').format(now),
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-        const SizedBox(height: 12),
-        Text(l.yourNextLevel, style: Theme.of(context).textTheme.headlineLarge),
-        const SizedBox(height: 12),
-        Text(l.todaySubtitle, style: const TextStyle(color: athoxMuted)),
-        const SizedBox(height: 28),
-        ProgressCard(game: game),
-        const SizedBox(height: 20),
-        Row(
-          children: [
-            const Icon(CupertinoIcons.flame, size: 20),
-            const SizedBox(width: 8),
-            Text(l.streakDays(game.streak(now).current)),
-          ],
-        ),
-        if (active.isNotEmpty) ...[
-          const SizedBox(height: 20),
-          BossCard(boss: WeeklyBoss.of(game, now)),
-        ],
-        const SizedBox(height: 28),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                l.dailyMissions,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
+    final done = active.where((m) => game.canUndo(m, now)).toList();
+    Widget suggest() => Pressable(
+      child: FilledButton.icon(
+        onPressed: () => context.push('/suggest'),
+        icon: const Icon(CupertinoIcons.sparkles),
+        label: Text(l.suggestButton),
+      ),
+    );
+    Widget create(String label) => Pressable(
+      child: OutlinedButton.icon(
+        onPressed: () => context.push('/new'),
+        icon: const Icon(CupertinoIcons.plus),
+        label: Text(label),
+      ),
+    );
+    var order = 0;
+    Widget item(Widget child, {Key? key}) =>
+        Appear(key: key, order: order++, child: child);
+
+    final children = <Widget>[
+      item(Text(DateFormat.MMMMEEEEd('es').format(now), style: text.bodySmall)),
+      const SizedBox(height: 8),
+      item(
+        ShaderMask(
+          shaderCallback: (r) => const LinearGradient(
+            colors: [Colors.white, Color(0xFFB79BFF)],
+          ).createShader(r),
+          child: Text(
+            l.yourNextLevel,
+            style: text.headlineLarge?.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
             ),
-            TextButton(
-              onPressed: () => context.go('/missions'),
-              child: Text(
-                l.viewAll,
-                style: const TextStyle(color: Colors.white),
-              ),
+          ),
+        ),
+      ),
+      const SizedBox(height: 20),
+      if (active.isEmpty) ...[
+        item(
+          GlowCard(
+            glow: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(l.emptyTitle, style: text.titleLarge),
+                const SizedBox(height: 8),
+                Text(l.emptyBody, style: const TextStyle(color: athoxMuted)),
+                const SizedBox(height: 18),
+                suggest(),
+                const SizedBox(height: 10),
+                create(l.createFirst),
+              ],
             ),
-          ],
+          ),
+        ),
+        const SizedBox(height: 18),
+      ],
+      item(ProgressCard(game: game)),
+      const SizedBox(height: 14),
+      item(StatTiles(game: game, now: now)),
+      const SizedBox(height: 20),
+      item(WeekStrip(game: game, now: now)),
+      if (active.isNotEmpty) ...[
+        const SizedBox(height: 22),
+        item(BossCard(boss: WeeklyBoss.of(game, now))),
+        const SizedBox(height: 14),
+        item(
+          Row(
+            children: [
+              Expanded(child: Text(l.dailyMissions, style: text.titleLarge)),
+              TextButton(
+                onPressed: () => context.go('/missions'),
+                child: Text(
+                  l.viewAll,
+                  style: const TextStyle(color: Colors.white),
+                ),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 8),
-        if (active.isEmpty) ...[
-          const SizedBox(height: 12),
-          Text(l.emptyTitle, style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 12),
-          Text(l.emptyBody, style: const TextStyle(color: athoxMuted)),
-          const SizedBox(height: 24),
-          FilledButton.icon(
-            onPressed: () => context.push('/suggest'),
-            icon: const Icon(CupertinoIcons.sparkles),
-            label: Text(l.suggestButton),
-          ),
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: () => context.push('/new'),
-            icon: const Icon(CupertinoIcons.plus),
-            label: Text(l.createFirst),
-          ),
-        ] else if (pending.isEmpty) ...[
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 20),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Icon(CupertinoIcons.checkmark_seal, size: 40),
-            ),
-          ),
-          Text(l.allDoneTitle, style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 8),
-          Text(l.allDoneBody, style: const TextStyle(color: athoxMuted)),
-          const SizedBox(height: 20),
-          OutlinedButton.icon(
-            onPressed: () => context.push('/new'),
-            icon: const Icon(CupertinoIcons.plus),
-            label: Text(l.newMission),
-          ),
-        ] else ...[
-          ...pending
-              .take(3)
-              .map(
-                (m) => Column(
+        if (pending.isEmpty)
+          item(
+            GlowCard(
+              glow: true,
+              child: SizedBox(
+                width: double.infinity,
+                child: Column(
                   children: [
-                    MissionTile(key: ValueKey(m.id), mission: m, now: now),
-                    const Divider(height: 1),
+                    const Text('🏆', style: TextStyle(fontSize: 44)),
+                    Text(l.allDoneTitle, style: text.titleLarge),
+                    const SizedBox(height: 6),
+                    Text(l.allDoneBody, textAlign: TextAlign.center),
                   ],
                 ),
               ),
-          const SizedBox(height: 20),
-          OutlinedButton.icon(
-            onPressed: () => context.push('/new'),
-            icon: const Icon(CupertinoIcons.plus),
-            label: Text(l.newMission),
-          ),
+            ),
+          )
+        else
+          for (final m in pending.take(3))
+            item(
+              MissionTile(mission: m, now: now),
+              key: ValueKey(m.id),
+            ),
+        const SizedBox(height: 14),
+        create(l.newMission),
+        const SizedBox(height: 10),
+        suggest(),
+        if (done.isNotEmpty) ...[
+          const SizedBox(height: 26),
+          Text(l.doneToday, style: text.titleLarge),
+          const SizedBox(height: 14),
+          for (final m in done)
+            item(
+              MissionTile(mission: m, now: now),
+              key: ValueKey(m.id),
+            ),
         ],
       ],
+    ];
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 130),
+      children: children,
     );
   }
 }

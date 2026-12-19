@@ -831,6 +831,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{count, plural, =0{Elige un área} =1{Añadir 1 misión} other{Añadir {count} misiones}}'**
   String suggestAdd(int count);
+
+  /// No description provided for @undo.
+  ///
+  /// In es, this message translates to:
+  /// **'Deshacer'**
+  String get undo;
+
+  /// No description provided for @doneToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hechas hoy'**
+  String get doneToday;
+
+  /// No description provided for @xpToday.
+  ///
+  /// In es, this message translates to:
+  /// **'XP hoy'**
+  String get xpToday;
+
+  /// No description provided for @doneShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Hechas'**
+  String get doneShort;
+
+  /// No description provided for @streakShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Racha'**
+  String get streakShort;
 }
 
 class _AppLocalizationsDelegate
