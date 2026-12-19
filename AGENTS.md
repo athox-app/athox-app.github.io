@@ -1,7 +1,7 @@
 # Athox — Brief para Codex
 
 Tagline: "Vive tu vida como un juego". Estética premium moderna: negro puro, blanco y morado eléctrico (#5B16E8) como único acento; tipografía sans limpia y ligera, mucho aire.
-Logo: símbolo de doble chevrón blanco (línea fina) con rombo morado + wordmark "athox" en minúsculas. Icono de app: símbolo sobre negro, versión redonda.
+Logo: símbolo de doble chevrón blanco (línea fina) con rombo morado + wordmark "athox" en minúsculas, con peso decreciente letra a letra (a 900, t 800, h 600, o 500, x 400). Icono de app: símbolo sobre negro, versión redonda.
 
 App móvil Flutter (Android + iOS) que convierte la vida real en un videojuego.
 Idioma de la UI: español (preparar i18n para inglés después).

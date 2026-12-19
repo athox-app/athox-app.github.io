@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800;900&display=swap">
 <style>
   :root{--bg:#000;--p1:#0d0d10;--p2:#141418;--line:#25252c;--txt:#f5f5f7;--mute:#8d8d98;--dim:#56565f;--acc:#5b16e8;--acc2:#8a52ff;--acc3:#b79bff;--ease:cubic-bezier(.2,.7,.2,1);--green:#3ddc97;--gold:#ffd166}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -28,7 +28,7 @@
   main,header.top,footer{position:relative;z-index:1}
 
   .top{position:fixed;top:0;left:0;right:0;z-index:60;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:rgba(0,0,0,.62);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid rgba(255,255,255,.06)}
-  .wm{display:flex;align-items:center;gap:9px;font-weight:300;font-size:22px}.wm img{width:24px;height:24px}
+  .wm{display:flex;align-items:center;gap:9px;font-size:22px}.wt b:nth-child(1){font-weight:900}.wt b:nth-child(2){font-weight:800}.wt b:nth-child(3){font-weight:600}.wt b:nth-child(4){font-weight:500}.wt b:nth-child(5){font-weight:400}.wm img{width:24px;height:24px}
   .links{display:flex;gap:24px;font-size:13px;color:var(--mute)}.links a{transition:color .2s}.links a:hover,.links a.on{color:#fff}
   @media(max-width:760px){.links{display:none}}
   .xpchip{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);margin-right:14px}
@@ -192,7 +192,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 
 <header class="top">
-  <a class="wm" href="#" aria-label="athox, inicio"><img src="symbol.svg" alt="">athox</a>
+  <a class="wm" href="#" aria-label="athox, inicio"><img src="symbol.svg" alt=""><span class="wt" aria-hidden="true"><b>a</b><b>t</b><b>h</b><b>o</b><b>x</b></span></a>
   <nav class="links" id="nav" aria-label="Secciones"><a href="#que-es">Qué es</a><a href="#clase">Tu clase</a><a href="#nivel">Niveles</a><a href="#logros">Logros</a><a href="#futuro">Qué construimos</a><a href="#faq">Dudas</a></nav>
   <div class="rt"><div class="xpchip" title="Tu XP de visitante: sube explorando la web"><span>Nv <b id="vlv">1</b></span><i><span id="vbar"></span></i></div><a class="btn sm" href="#opina">Opinar</a></div>
 </header>

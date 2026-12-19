@@ -16,13 +16,24 @@ class AthoxLogo extends StatelessWidget {
           CustomPaint(size: Size.square(size), painter: const AthoxSymbol()),
           if (wordmark) ...[
             const SizedBox(width: 10),
-            Text(
-              'athox',
-              style: TextStyle(
-                fontSize: size * .85,
-                fontWeight: FontWeight.w300,
-                letterSpacing: -1,
+            // La marca empieza en supernegrita y baja letra a letra hasta normal.
+            Text.rich(
+              TextSpan(
+                children: [
+                  for (final (i, weight) in const [
+                    FontWeight.w900,
+                    FontWeight.w800,
+                    FontWeight.w600,
+                    FontWeight.w500,
+                    FontWeight.w400,
+                  ].indexed)
+                    TextSpan(
+                      text: 'athox'[i],
+                      style: TextStyle(fontWeight: weight),
+                    ),
+                ],
               ),
+              style: TextStyle(fontSize: size * .85, letterSpacing: -1),
             ),
           ],
         ],
