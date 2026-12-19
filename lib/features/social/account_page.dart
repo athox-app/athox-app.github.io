@@ -95,14 +95,17 @@ class _AccountPageState extends ConsumerState<AccountPage> {
       false;
 
   Future<void> _enter(Cloud cloud) async {
+    // Al restaurar desde la bienvenida esta pantalla desaparece: se guardan
+    // antes las referencias que hacen falta después.
+    final container = ProviderScope.containerOf(context);
     await cloud.verify(_email.text.trim(), _code.text.trim());
     final remote = await cloud.download();
-    final local = ref.read(gameProvider);
-    final notifier = ref.read(gameProvider.notifier);
+    final local = container.read(gameProvider);
+    var restore = false;
     if (remote != null &&
         remote.profile != null &&
         (local.profile == null || remote.xp > 0)) {
-      final restore =
+      restore =
           local.profile == null ||
           (mounted &&
               await _ask(
@@ -112,10 +115,10 @@ class _AccountPageState extends ConsumerState<AccountPage> {
                 'La de mi cuenta',
                 'La de este móvil',
               ));
-      if (restore) await notifier.restore(remote);
     }
     await cloud.markLinked();
-    final game = ref.read(gameProvider);
+    if (restore) await container.read(gameProvider.notifier).restore(remote!);
+    final game = container.read(gameProvider);
     if (game.profile != null) await cloud.upload(game);
   }
 
