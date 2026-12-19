@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../../core/character.dart';
 import '../../../core/fx.dart';
 import '../../../core/luxe.dart';
 import '../../../core/theme.dart';
@@ -79,6 +80,8 @@ class TodayPage extends ConsumerWidget {
         ),
         const SizedBox(height: 18),
       ],
+      item(CharacterCard(xp: game.xp)),
+      const SizedBox(height: 18),
       item(ProgressCard(game: game)),
       const SizedBox(height: 30),
       if (active.isNotEmpty) ...[

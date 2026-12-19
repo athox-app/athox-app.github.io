@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/character.dart';
 import '../../../core/fx.dart';
 import '../../../core/labels.dart';
 import '../../../core/theme.dart';
@@ -28,6 +29,8 @@ class ProfilePage extends ConsumerWidget {
         const SizedBox(height: 8),
         Text(l.profileSubtitle, style: const TextStyle(color: athoxMuted)),
         const SizedBox(height: 28),
+        Appear(child: CharacterCard(xp: game.xp)),
+        const SizedBox(height: 20),
         Appear(child: ProgressCard(game: game)),
         const SizedBox(height: 16),
         Appear(order: 2, child: ClassCard(game: game)),

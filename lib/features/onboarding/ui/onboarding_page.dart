@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/brand.dart';
+import '../../../core/character.dart';
 import '../../../core/fx.dart';
 import '../../../core/labels.dart';
 import '../../../core/luxe.dart';
@@ -101,6 +102,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
           backgroundColor: Colors.transparent,
           body: SafeArea(
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (_step > 0 && _step < 5) _progress(),
                 Expanded(
@@ -451,6 +453,8 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
           ),
         ),
         const SizedBox(height: 32),
+        const Appear(order: 1, child: _Avatar()),
+        const SizedBox(height: 32),
         const Appear(order: 2, child: Eyebrow('Tu plan', color: champagne)),
         for (final (i, idea) in planFor(_profile).indexed)
           Appear(
@@ -475,6 +479,40 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       ],
     );
   }
+}
+
+/// Así empieza tu personaje; se puede asomar a cómo acabará.
+class _Avatar extends StatefulWidget {
+  const _Avatar();
+  @override
+  State<_Avatar> createState() => _AvatarState();
+}
+
+class _AvatarState extends State<_Avatar> {
+  bool _future = false;
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      const Eyebrow('Tu personaje', color: champagne),
+      const SizedBox(height: 12),
+      Character(form: _future ? 1 : 0, height: 250),
+      const SizedBox(height: 10),
+      Text(
+        _future
+            ? 'Así puedes acabar. Cada misión te acerca.'
+            : 'Empieza hecho polvo. Como todos.',
+        textAlign: TextAlign.center,
+        style: const TextStyle(color: athoxMuted),
+      ),
+      TextButton(
+        onPressed: () {
+          HapticFeedback.mediumImpact();
+          setState(() => _future = !_future);
+        },
+        child: Text(_future ? 'Volver a hoy' : 'Ver en quién me convertiré'),
+      ),
+    ],
+  );
 }
 
 /// «Forjando tu personaje»: unos segundos de ceremonia antes del resultado.
