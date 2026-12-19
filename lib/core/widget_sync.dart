@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:home_widget/home_widget.dart';
+import '../features/missions/domain/mission.dart';
 import '../features/progress/domain/extras.dart';
 import '../features/progress/domain/game.dart';
 import 'character.dart';
@@ -25,6 +26,7 @@ Future<void> syncHomeWidget(GameState game) async {
       'left',
       left == 0 ? 'Todo hecho ◆' : 'Te quedan $left misiones',
     );
+    await HomeWidget.saveWidgetData<String>('day', dayKey(now));
     await HomeWidget.updateWidget(androidName: 'AthoxWidget');
   } catch (e) {
     debugPrint('Sin widget: $e');

@@ -56,14 +56,25 @@ class _WeekPageState extends ConsumerState<WeekPage> {
     ];
     final form = decayedForm(game.xp, idleDays(game, now));
     final name = game.profile?.name ?? '';
-    Widget figure(String value, String label) => Column(
-      children: [
-        Text(
-          value,
-          style: const TextStyle(fontSize: 38, fontWeight: FontWeight.w100),
+    Widget figure(String value, String label) => Expanded(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Column(
+            children: [
+              Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 38,
+                  fontWeight: FontWeight.w100,
+                ),
+              ),
+              Eyebrow(label),
+            ],
+          ),
         ),
-        Eyebrow(label),
-      ],
+      ),
     );
     return AmbientBackground(
       child: Scaffold(

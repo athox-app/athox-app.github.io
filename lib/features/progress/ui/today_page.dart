@@ -28,6 +28,8 @@ class TodayPage extends ConsumerWidget {
     final active = game.missions.where((m) => !m.archived).toList();
     final pending = active.where((m) => !game.isDone(m, now)).toList();
     final done = active.where((m) => game.canUndo(m, now)).toList();
+    // El anillo cuenta solo lo diario, que es lo que abre el cofre.
+    final daily = game.missions.where(game.countsForChest).toList();
     var order = 0;
     Widget item(Widget child, {Key? key}) =>
         Appear(key: key, order: order++, child: child);
@@ -93,8 +95,8 @@ class TodayPage extends ConsumerWidget {
         item(
           Center(
             child: DayRing(
-              done: active.length - pending.length,
-              total: active.length,
+              done: daily.where((m) => game.isDone(m, now)).length,
+              total: daily.length,
               label: l.today,
             ),
           ),

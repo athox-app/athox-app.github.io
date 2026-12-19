@@ -10,6 +10,16 @@ import '../../../l10n/app_localizations.dart';
 import '../domain/game.dart';
 import 'game_controller.dart';
 
+const _icons = {
+  'social15': CupertinoIcons.device_phone_portrait,
+  'episode': CupertinoIcons.tv,
+  'game30': CupertinoIcons.game_controller,
+  'social60': CupertinoIcons.time,
+  'treat': CupertinoIcons.heart_fill,
+  'movie': CupertinoIcons.film,
+  'dayoff': CupertinoIcons.sun_max,
+};
+
 /// Acceso a la tienda desde Hoy, con el comodín de racha cuando hace falta.
 class ShopRow extends ConsumerWidget {
   const ShopRow({super.key, required this.game, required this.now});
@@ -80,45 +90,79 @@ class _ShopPageState extends ConsumerState<ShopPage> {
             ),
             Text(l.shopBody, style: const TextStyle(color: athoxMuted)),
             const SizedBox(height: 24),
-            for (final r in rewardCatalog)
-              Container(
-                decoration: const BoxDecoration(
-                  border: Border(bottom: BorderSide(color: hairline)),
-                ),
-                padding: const EdgeInsets.symmetric(vertical: 18),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(r.title, style: text.titleMedium),
-                          const SizedBox(height: 6),
-                          Eyebrow(l.coins(r.cost), color: champagne),
-                        ],
-                      ),
+            for (final (i, r) in rewardCatalog.indexed)
+              Appear(
+                order: i,
+                child: Container(
+                  margin: const EdgeInsets.only(bottom: 14),
+                  padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(38),
+                    gradient: LinearGradient(
+                      colors: [
+                        champagne.withValues(
+                          alpha: game.coins < r.cost ? .05 : .22,
+                        ),
+                        const Color(0xE60C0C11),
+                      ],
+                      stops: const [0, .75],
                     ),
-                    const SizedBox(width: 12),
-                    Opacity(
-                      opacity: game.coins < r.cost ? .35 : 1,
-                      child: HoldButton(
-                        label: l.redeem,
-                        onDone: game.coins < r.cost
-                            ? null
-                            : () => _guard(() async {
-                                await notifier.redeem(r.id);
-                                if (!context.mounted) return;
-                                showBurst(
-                                  context,
-                                  MediaQuery.sizeOf(
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: RadialGradient(
+                            center: Alignment(-.4, -.5),
+                            colors: [Color(0xFF9B6BFF), athoxPurple],
+                          ),
+                        ),
+                        child: Icon(_icons[r.id], color: Colors.white),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(r.title, style: text.titleMedium),
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                const Diamond(),
+                                Text(
+                                  ' ${r.cost}',
+                                  style: const TextStyle(color: champagne),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Opacity(
+                        opacity: game.coins < r.cost ? .35 : 1,
+                        child: HoldButton(
+                          label: l.redeem,
+                          onDone: game.coins < r.cost
+                              ? null
+                              : () => _guard(() async {
+                                  await notifier.redeem(r.id);
+                                  if (!context.mounted) return;
+                                  showBurst(
                                     context,
-                                  ).center(Offset.zero),
-                                  r.title,
-                                );
-                              }),
+                                    MediaQuery.sizeOf(
+                                      context,
+                                    ).center(Offset.zero),
+                                    r.title,
+                                  );
+                                }),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
           ],

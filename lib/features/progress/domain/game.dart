@@ -146,7 +146,10 @@ class GameState {
     final wanted = {for (final m in plan) missionKey(m.title): m};
     final kept = <String>{};
     final synced = <Mission>[];
-    for (final m in missions) {
+    for (final m in [
+      ...missions.where((m) => !m.archived),
+      ...missions.where((m) => m.archived),
+    ]) {
       final key = missionKey(m.title);
       final next = wanted[key];
       synced.add(
@@ -183,22 +186,49 @@ class GameState {
         daily.every((m) => isDone(m, now));
   }
 
+  /// Cada séptimo cofre es dorado: como mínimo épico.
+  static const goldenEvery = 7;
+  int get chestsToGolden => goldenEvery - chests.length % goldenEvery;
+
+  /// +10 % por día de racha a partir del segundo, hasta doblar.
+  int chestBonus(DateTime now) =>
+      ((streak(now).current - 1) * 10).clamp(0, 100);
+
   (GameState, ChestPrize?) openChest(DateTime now, math.Random random) {
     if (!canOpenChest(now)) return (this, null);
-    final amount = random.nextInt(10) == 0 ? 100 : 10 + random.nextInt(31);
-    final rare = cosmetics
+    final roll = random.nextInt(100);
+    var rarity = roll < 4
+        ? Rarity.legendary
+        : roll < 14
+        ? Rarity.epic
+        : roll < 40
+        ? Rarity.rare
+        : Rarity.common;
+    if (chestsToGolden == 1 && rarity.index < Rarity.epic.index) {
+      rarity = Rarity.epic;
+    }
+    final base = switch (rarity) {
+      Rarity.common => 10 + random.nextInt(16),
+      Rarity.rare => 30 + random.nextInt(21),
+      Rarity.epic => 70 + random.nextInt(31),
+      Rarity.legendary => 200,
+    };
+    final bonus = chestBonus(now);
+    final amount = base + base * bonus ~/ 100;
+    // Los cofres buenos pueden regalar algo del armario que aún no tengas.
+    final locked = cosmetics
         .where((c) => c.price > 0 && c.price <= 150 && !owns(c))
         .toList();
-    final item = rare.isNotEmpty && random.nextInt(8) == 0
-        ? rare[random.nextInt(rare.length)]
+    final item = rarity.index >= Rarity.epic.index && locked.isNotEmpty
+        ? locked[random.nextInt(locked.length)]
         : null;
     return (
       _with(
         chests: [...chests, dayKey(now)],
-        bonus: bonus + amount,
+        bonus: this.bonus + amount,
         owned: [...owned, if (item != null) item.id],
       ),
-      ChestPrize(amount, item),
+      ChestPrize(amount, rarity, item: item, bonus: bonus),
     );
   }
 

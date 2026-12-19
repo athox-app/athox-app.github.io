@@ -30,7 +30,15 @@ class _WardrobePageState extends ConsumerState<WardrobePage> {
     }
     HapticFeedback.mediumImpact();
     final bought = !game.owns(c);
-    await ref.read(gameProvider.notifier).wear(c.id);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(gameProvider.notifier).wear(c.id);
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('No se ha podido guardar.')),
+      );
+      return;
+    }
     if (bought && mounted) {
       showBurst(
         context,
@@ -53,9 +61,14 @@ class _WardrobePageState extends ConsumerState<WardrobePage> {
           actions: [
             Padding(
               padding: const EdgeInsets.only(right: 20),
-              child: Text(
-                '◆ ${game.coins}',
-                style: const TextStyle(color: champagne, fontSize: 18),
+              child: Row(
+                children: [
+                  const Diamond(size: 14),
+                  Text(
+                    ' ${game.coins}',
+                    style: const TextStyle(color: champagne, fontSize: 18),
+                  ),
+                ],
               ),
             ),
           ],
@@ -198,8 +211,10 @@ class _Item extends StatelessWidget {
                     size: 11,
                     color: athoxMuted,
                   ),
+                  const SizedBox(width: 4),
+                  const Diamond(size: 8),
                   Text(
-                    ' ◆ ${item.price}',
+                    ' ${item.price}',
                     style: const TextStyle(color: champagne, fontSize: 12),
                   ),
                 ],

@@ -57,6 +57,15 @@ class CharacterCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
+            '${(form * 100).round()} % DE TU MEJOR VERSIÓN',
+            style: const TextStyle(
+              color: champagne,
+              fontSize: 11,
+              letterSpacing: 2,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
             idle > 0 && xp > 0
                 ? 'Te ha echado de menos: $idle ${idle == 1 ? 'día' : 'días'} sin '
                       'misiones. Cumple una y se levanta.'

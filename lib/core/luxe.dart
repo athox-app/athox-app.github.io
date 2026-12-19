@@ -525,3 +525,21 @@ class AreaOrb extends StatelessWidget {
     ),
   );
 }
+
+/// El rombo de athox dibujado, sin depender de que la fuente lo tenga.
+class Diamond extends StatelessWidget {
+  const Diamond({super.key, this.size = 9, this.color = champagne});
+  final double size;
+  final Color color;
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.all(size * .2),
+    child: Transform.rotate(
+      angle: .785398,
+      child: SizedBox.square(
+        dimension: size * .72,
+        child: ColoredBox(color: color),
+      ),
+    ),
+  );
+}

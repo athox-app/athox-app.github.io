@@ -62,8 +62,14 @@ class Look {
   Look wear(Cosmetic c) => Look({...worn, c.slot.name: c.id});
 }
 
+enum Rarity { common, rare, epic, legendary }
+
 class ChestPrize {
-  const ChestPrize(this.coins, [this.item]);
+  const ChestPrize(this.coins, this.rarity, {this.item, this.bonus = 0});
   final int coins;
+  final Rarity rarity;
   final Cosmetic? item;
+
+  /// Porcentaje extra por la racha, ya incluido en [coins].
+  final int bonus;
 }
