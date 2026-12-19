@@ -76,6 +76,27 @@ List<Reminder> remindersFor(GameState game, DateTime now) {
             ),
     );
   }
+  final bed = game.bedtime?.split(':');
+  if (bed != null) {
+    for (var i = 0; i < 7; i++) {
+      final at = DateTime(
+        now.year,
+        now.month,
+        now.day + i,
+        int.parse(bed[0]),
+        int.parse(bed[1]) - 30,
+      );
+      if (!at.isAfter(now)) continue;
+      list.add(
+        Reminder(
+          at,
+          'En media hora, a dormir 🌙',
+          'Deja el móvil. Mañana tu personaje lo nota.',
+          decayedForm(game.xp, idle + i),
+        ),
+      );
+    }
+  }
   return list;
 }
 

@@ -54,6 +54,8 @@ class GameController extends Notifier<GameState> {
   Future<void> protect(DateTime now) => _commit((s) => s.protect(now));
   Future<void> writeLetter(String text, DateTime now) =>
       _commit((s) => s.writeLetter(text, now));
+  Future<void> apply(GameState Function(GameState) change) =>
+      _commit((s) => change(s).synced());
   Future<void> buy(String id) => _commit((s) => s.buy(id));
   Future<void> setGlass(bool on) => _commit((s) => s.withGlass(on));
   Future<void> setMood(int mood, DateTime now) =>

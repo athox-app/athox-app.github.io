@@ -116,7 +116,12 @@ class GameState {
     Map<String, List<String>> challenges = const {},
     this.shieldsUsed = 0,
     this.letter,
-  }) : moods = Map.unmodifiable(moods),
+    Map<String, Map<String, String>> care = const {},
+    this.bedtime,
+    Map<String, String> exams = const {},
+  }) : care = Map.unmodifiable(care),
+       exams = Map.unmodifiable(exams),
+       moods = Map.unmodifiable(moods),
        challenges = Map.unmodifiable(challenges),
        chests = List.unmodifiable(chests),
        owned = List.unmodifiable(owned),
@@ -147,6 +152,53 @@ class GameState {
 
   final int shieldsUsed;
   final Letter? letter;
+
+  /// Día → cuidado personal (agua, sueño, comida, diario). Privado.
+  final Map<String, Map<String, String>> care;
+
+  /// Hora de acostarse, «23:00».
+  final String? bedtime;
+
+  /// Asignatura → día del examen.
+  final Map<String, String> exams;
+
+  String careOf(DateTime now, String key) => care[dayKey(now)]?[key] ?? '';
+  GameState setCare(String key, String value, DateTime now) => _with(
+    care: {
+      ...care,
+      dayKey(now): {...?care[dayKey(now)], key: value},
+    },
+  );
+  GameState withBedtime(String time) => _with(bedtime: time);
+  GameState addExam(String subject, DateTime date) => subject.trim().isEmpty
+      ? this
+      : _with(exams: {...exams, subject.trim(): dayKey(date)});
+  GameState removeExam(String subject) =>
+      _with(exams: {...exams}..remove(subject));
+
+  bool rewarded(String id, DateTime now) =>
+      completions.any((c) => c.missionId == 'care:$id' && c.day == dayKey(now));
+
+  /// XP por cuidarse: cada cosa puntúa una vez al día.
+  GameState reward(String id, int xp, LifeStat stat, DateTime now) {
+    final today = dayKey(now);
+    if (rewarded(id, now) ||
+        completions.any((c) => c.day.compareTo(today) > 0)) {
+      return this;
+    }
+    return _with(
+      completions: [
+        ...completions,
+        Completion(
+          missionId: 'care:$id',
+          period: today,
+          day: today,
+          xp: xp,
+          stat: stat,
+        ),
+      ],
+    );
+  }
 
   static const shieldEvery = 7;
   static const maxShields = 3;
@@ -213,6 +265,9 @@ class GameState {
     Map<String, List<String>>? challenges,
     int? shieldsUsed,
     Letter? letter,
+    Map<String, Map<String, String>>? care,
+    String? bedtime,
+    Map<String, String>? exams,
   }) => GameState(
     missions: missions ?? this.missions,
     completions: completions ?? this.completions,
@@ -228,16 +283,23 @@ class GameState {
     challenges: challenges ?? this.challenges,
     shieldsUsed: shieldsUsed ?? this.shieldsUsed,
     letter: letter ?? this.letter,
+    care: care ?? this.care,
+    bedtime: bedtime ?? this.bedtime,
+    exams: exams ?? this.exams,
   );
 
   GameState withGlass(bool on) => _with(glass: on);
   GameState withMood(int mood, DateTime now) =>
       _with(moods: {...moods, dayKey(now): mood.clamp(1, 5)});
 
-  /// Restaura una copia sin perder el diario ni la carta, que solo viven en
-  /// este móvil.
-  GameState restoredFrom(GameState copy) =>
-      copy._with(moods: moods, letter: letter);
+  /// Restaura una copia sin perder lo privado, que solo vive en este móvil.
+  GameState restoredFrom(GameState copy) => copy._with(
+    moods: moods,
+    letter: letter,
+    care: care,
+    bedtime: bedtime,
+    exams: exams,
+  );
 
   /// Acepta el reto si hacía falta y marca hoy.
   GameState checkChallenge(String id, DateTime now) {
@@ -524,6 +586,9 @@ class GameState {
     'moods': moods,
     'challenges': challenges,
     'shieldsUsed': shieldsUsed,
+    'care': care,
+    if (bedtime != null) 'bedtime': bedtime,
+    'exams': exams,
     if (letter != null) 'letter': {'text': letter!.text, 'day': letter!.day},
     if (profile != null) 'profile': profile!.toJson(),
   };
@@ -550,6 +615,12 @@ class GameState {
           e.key as String: (e.value as List).cast<String>(),
       },
       shieldsUsed: (json['shieldsUsed'] ?? 0) as int,
+      care: {
+        for (final e in ((json['care'] ?? const {}) as Map).entries)
+          e.key as String: Map<String, String>.from(e.value as Map),
+      },
+      bedtime: json['bedtime'] as String?,
+      exams: Map<String, String>.from((json['exams'] ?? const {}) as Map),
       letter: json['letter'] == null
           ? null
           : Letter(

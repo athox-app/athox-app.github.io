@@ -400,31 +400,32 @@ class Segmented<T> extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          AnimatedAlign(
-            duration: const Duration(milliseconds: 420),
-            curve: Curves.easeOutBack,
-            alignment: Alignment(-1 + 2 * index / (options.length - 1), 0),
-            child: FractionallySizedBox(
-              widthFactor: 1 / options.length,
-              heightFactor: 1,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(99),
-                  gradient: const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xFFF6EBCF), Color(0xFFCDB98A)],
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: champagne.withValues(alpha: .3),
-                      blurRadius: 16,
+          if (index >= 0)
+            AnimatedAlign(
+              duration: const Duration(milliseconds: 420),
+              curve: Curves.easeOutBack,
+              alignment: Alignment(-1 + 2 * index / (options.length - 1), 0),
+              child: FractionallySizedBox(
+                widthFactor: 1 / options.length,
+                heightFactor: 1,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(99),
+                    gradient: const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xFFF6EBCF), Color(0xFFCDB98A)],
                     ),
-                  ],
+                    boxShadow: [
+                      BoxShadow(
+                        color: champagne.withValues(alpha: .3),
+                        blurRadius: 16,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
           Row(
             children: [
               for (final (option, label) in options)

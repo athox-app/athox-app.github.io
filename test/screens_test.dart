@@ -105,6 +105,18 @@ void main() {
         '/letter',
         '/wrapped',
         '/duels',
+        '/body',
+        '/mind',
+        '/game',
+        '/workouts',
+        '/breathe',
+        '/stuck',
+        '/food',
+        '/water',
+        '/sleep',
+        '/journal',
+        '/study',
+        '/support',
       ]) {
         route == '/missions' || route == '/profile'
             ? router.go(route)

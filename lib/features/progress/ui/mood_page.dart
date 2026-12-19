@@ -1,7 +1,9 @@
 import 'dart:math' as math;
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../core/fx.dart';
 import '../../../core/luxe.dart';
@@ -50,6 +52,14 @@ class MoodPage extends ConsumerWidget {
                 style: TextStyle(fontSize: 34, fontWeight: FontWeight.w200),
               ),
               const SizedBox(height: 24),
+              if (today != null && today <= 2) ...[
+                OutlinedButton.icon(
+                  onPressed: () => context.push('/support'),
+                  icon: const Icon(CupertinoIcons.heart_fill),
+                  label: const Text('No tienes que pasarlo solo'),
+                ),
+                const SizedBox(height: 20),
+              ],
               Row(
                 children: [
                   for (var i = 0; i < 5; i++)

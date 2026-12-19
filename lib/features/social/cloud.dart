@@ -156,7 +156,7 @@ class Cloud {
     );
   }
 
-  /// Sube la copia (sin el diario ni la carta, que no salen del móvil) y la
+  /// Sube la copia (sin nada privado, que no sale del móvil) y la
   /// ficha que ven tus amigos.
   Future<void> upload(GameState game) async {
     final token = await _token();
@@ -172,7 +172,10 @@ class Cloud {
         'user_id': userId,
         'data': game.toJson()
           ..remove('moods')
-          ..remove('letter'),
+          ..remove('letter')
+          ..remove('care')
+          ..remove('bedtime')
+          ..remove('exams'),
       },
     );
     final weekXp = game.completions

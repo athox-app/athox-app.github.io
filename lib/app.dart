@@ -1,4 +1,12 @@
 import 'core/liquid.dart';
+import 'features/care/breathe_page.dart';
+import 'features/care/doors.dart';
+import 'features/care/food_page.dart';
+import 'features/care/journal_page.dart';
+import 'features/care/sleep_page.dart';
+import 'features/care/study_page.dart';
+import 'features/care/support_page.dart';
+import 'features/care/workout_page.dart';
 import 'features/progress/ui/streak_page.dart';
 import 'features/progress/ui/evolution_page.dart';
 import 'features/progress/ui/letter_page.dart';
@@ -93,6 +101,17 @@ class _AthoxAppState extends State<AthoxApp> {
       GoRoute(path: '/letter', builder: (_, _) => const LetterPage()),
       GoRoute(path: '/wrapped', builder: (_, _) => const WrappedPage()),
       GoRoute(path: '/duels', builder: (_, _) => const DuelsPage()),
+      for (final door in doors.entries)
+        GoRoute(path: door.key, builder: (_, _) => DoorPage(door.value)),
+      GoRoute(path: '/workouts', builder: (_, _) => const WorkoutsPage()),
+      GoRoute(path: '/breathe', builder: (_, _) => const BreathePage()),
+      GoRoute(path: '/stuck', builder: (_, _) => const StuckPage()),
+      GoRoute(path: '/food', builder: (_, _) => const FoodPage()),
+      GoRoute(path: '/water', builder: (_, _) => const WaterPage()),
+      GoRoute(path: '/sleep', builder: (_, _) => const SleepPage()),
+      GoRoute(path: '/journal', builder: (_, _) => const JournalPage()),
+      GoRoute(path: '/study', builder: (_, _) => const StudyPage()),
+      GoRoute(path: '/support', builder: (_, _) => const SupportPage()),
       GoRoute(path: '/shop', builder: (_, _) => const ShopPage()),
     ],
   );
