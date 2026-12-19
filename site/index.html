@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Athox — Vive tu vida como un juego</title>
-<meta name="description" content="Athox convierte tus hábitos y objetivos en un juego: XP, niveles, misiones, logros y rachas. Pruébalo aquí y ayúdanos a decidir qué construir.">
+<meta name="description" content="Athox es el juego de tu mejor versión, física y mental: misiones, entrenos, comida, estudio, calma y un personaje que crece contigo.">
 <meta name="theme-color" content="#000000">
 <meta property="og:title" content="Athox — Vive tu vida como un juego">
-<meta property="og:description" content="Hábitos, misiones, XP y niveles. Pruébalo en la web y dinos qué te gustaría que tuviera.">
+<meta property="og:description" content="Entrena, come mejor, estudia y cuídate. Tu personaje lo nota.">
 <meta property="og:type" content="website">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -75,6 +75,13 @@
   .split{display:grid;grid-template-columns:1.05fr .95fr;gap:70px;align-items:center}
   @media(max-width:860px){.split{grid-template-columns:1fr;gap:50px}}
 
+  /* capturas */
+  .shots{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:44px;padding:4px 4px 18px}
+  .shots figure{flex:none;width:min(260px,72vw);scroll-snap-align:center}
+  .shots img{width:100%;height:auto;border-radius:34px;border:1px solid #2c2c33;display:block;transition:transform .4s var(--ease),box-shadow .4s}
+  .shots figure:hover img{transform:translateY(-8px);box-shadow:0 24px 60px rgba(91,22,232,.35)}
+  .shots figcaption{text-align:center;color:var(--mute);font-size:14px;margin-top:12px}
+
   /* steps */
   .steps{display:grid;gap:14px;margin-top:38px}
   .step{display:flex;gap:18px;padding:22px;background:var(--p1);border:1px solid var(--line);border-radius:20px;transition:border-color .3s,transform .4s var(--ease)}.step:hover{border-color:rgba(91,22,232,.6);transform:translateX(6px)}
@@ -98,7 +105,7 @@
   .quest .ck{flex:none;width:21px;height:21px;border-radius:50%;border:1.5px solid #3a3a43;display:grid;place-items:center;transition:.25s}.quest .ck svg{width:11px;opacity:0;transition:.2s}
   .quest .t{flex:1;font-size:12.5px}.quest .t small{display:block;color:var(--dim);font-size:10.5px}.quest .x{font-size:11px;color:var(--acc3);font-weight:600}
   .quest.done{background:rgba(91,22,232,.12);border-color:rgba(91,22,232,.55)}.quest.done .ck{background:var(--acc);border-color:var(--acc)}.quest.done .ck svg{opacity:1}.quest.done .t{color:var(--mute);text-decoration:line-through}
-  .add{display:flex;gap:6px;margin-top:2px}.add input{flex:1;min-width:0;background:#000;border:1px solid var(--line);border-radius:12px;padding:9px 11px;color:#fff;font:inherit;font-size:12.5px}.add select{background:#000;border:1px solid var(--line);border-radius:12px;color:#fff;font-size:12px;padding:0 6px}.add button{background:var(--acc);border-radius:12px;padding:0 13px;font-weight:700}
+  .add[hidden]{display:none}.add{display:flex;gap:6px;margin-top:2px}.add input{flex:1;min-width:0;background:#000;border:1px solid var(--line);border-radius:12px;padding:9px 11px;color:#fff;font:inherit;font-size:12.5px}.add select{background:#000;border:1px solid var(--line);border-radius:12px;color:#fff;font-size:12px;padding:0 6px}.add button{background:var(--acc);border-radius:12px;padding:0 13px;font-weight:700}
   .arow{display:grid;grid-template-columns:70px 1fr 28px;gap:8px;align-items:center;font-size:12px;color:var(--mute);background:var(--p2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.arow .bar{margin:0}.arow b{color:#fff;text-align:right}
   .badges{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.badge{aspect-ratio:1;border-radius:14px;background:var(--p2);border:1px solid var(--line);display:grid;place-items:center;font-size:20px;filter:grayscale(1);opacity:.35;transition:.5s}.badge.on{filter:none;opacity:1;border-color:var(--acc);box-shadow:0 0 18px rgba(91,22,232,.5)}
   .hint{text-align:center;color:var(--dim);font-size:12.5px;margin-top:18px}
@@ -193,7 +200,7 @@
 
 <header class="top">
   <a class="wm" href="#" aria-label="athox, inicio"><img src="symbol.svg" alt=""><span class="wt" aria-hidden="true"><b>a</b><b>t</b><b>h</b><b>o</b><b>x</b></span></a>
-  <nav class="links" id="nav" aria-label="Secciones"><a href="#que-es">Qué es</a><a href="#clase">Tu clase</a><a href="#nivel">Niveles</a><a href="#logros">Logros</a><a href="#futuro">Qué construimos</a><a href="#faq">Dudas</a></nav>
+  <nav class="links" id="nav" aria-label="Secciones"><a href="#que-es">Qué es</a><a href="#dentro">Dentro</a><a href="#clase">Tu clase</a><a href="#nivel">Niveles</a><a href="#logros">Logros</a><a href="#futuro">Qué construimos</a><a href="#faq">Dudas</a></nav>
   <div class="rt"><div class="xpchip" title="Tu XP de visitante: sube explorando la web"><span>Nv <b id="vlv">1</b></span><i><span id="vbar"></span></i></div><a class="btn sm" href="#opina">Opinar</a></div>
 </header>
 
@@ -206,9 +213,9 @@
   </svg>
   <p class="kicker stage s1">En desarrollo · Beta próximamente</p>
   <h1 class="stage s2">Convierte tu <span class="rot" id="rot">deporte</span><br>en <b>un juego</b>.</h1>
-  <p class="lead stage s3">Hábitos, misiones, XP, niveles y rachas. Athox hace que mejorar tu vida se sienta como subir de nivel, y la estamos construyendo contigo.</p>
+  <p class="lead stage s3">Un personaje que empieza hecho polvo y mejora cuando mejoras tú. Entrenos, comida, estudio, calma y rachas, para ser tu mejor versión física y mental.</p>
   <div class="row stage s4"><a class="btn" href="#opina">Cuéntanos qué te gustaría</a><a class="link" href="#que-es">Pruébalo aquí abajo ›</a></div>
-  <div class="stats stage s5"><div><b>5</b>áreas de vida</div><div><b>∞</b>misiones</div><div><b>0</b>anuncios</div><div><b>100%</b>privado</div></div>
+  <div class="stats stage s5"><div><b>3</b>mundos: cuerpo, mente y juego</div><div><b>23</b>recetas fáciles</div><div><b>0</b>anuncios</div></div>
   <span class="cue">Baja</span>
 </header>
 
@@ -220,9 +227,9 @@
     <h2>Tu vida ya tiene misiones.<br><b>Solo le falta el marcador.</b></h2>
     <p class="sub">Los videojuegos enganchan porque el progreso se ve: barras que se llenan, niveles que suben, rachas que no quieres romper. Athox trae esa sensación a lo que de verdad importa.</p>
     <div class="steps">
-      <div class="step"><i>1</i><div><h3>Crea tus misiones</h3><p>Hacer deporte, estudiar, leer, ahorrar. Cada cosa que quieres lograr es una misión.</p></div></div>
+      <div class="step"><i>1</i><div><h3>Haz el test</h3><p>Cuentas qué te gusta y qué quieres mejorar, y la app te prepara las misiones.</p></div></div>
       <div class="step"><i>2</i><div><h3>Cúmplelas y gana XP</h3><p>Cada misión da experiencia en un área: salud, mente, social, dinero o creatividad.</p></div></div>
-      <div class="step"><i>3</i><div><h3>Sube de nivel</h3><p>Mantén rachas, desbloquea logros y mira crecer tu perfil día tras día.</p></div></div>
+      <div class="step"><i>3</i><div><h3>Sube de nivel</h3><p>Mantén la racha, abre cofres y mira cómo tu personaje se endereza y gana color.</p></div></div>
     </div>
   </div>
   <div class="reveal">
@@ -233,13 +240,31 @@
         <div class="tp on" id="t-hoy">
           <div class="lvl"><small>Nivel</small><div class="n"><b id="lv">3</b> · <span id="lt">Explorador</span></div><div class="bar"><span id="xpb"></span></div><div class="xpl"><span id="xpt"></span><span>🔥 <span id="stk">6</span> días</span></div></div>
           <div id="qs" style="display:grid;gap:8px"></div>
-          <form class="add" id="addf"><input id="addt" maxlength="40" placeholder="Añade tu misión…" aria-label="Nueva misión"><select id="adda" aria-label="Área"><option value="salud">Salud</option><option value="mente">Mente</option><option value="social">Social</option><option value="dinero">Dinero</option><option value="creatividad">Crea.</option></select><button aria-label="Añadir">+</button></form>
+          <form class="add" id="addf" hidden><input id="addt" maxlength="40" placeholder="Añade tu misión…" aria-label="Nueva misión"><select id="adda" aria-label="Área"><option value="salud">Salud</option><option value="mente">Mente</option><option value="social">Social</option><option value="dinero">Dinero</option><option value="creatividad">Crea.</option></select><button aria-label="Añadir">+</button></form>
         </div>
         <div class="tp" id="t-perfil"><div id="ar" style="display:grid;gap:8px"></div></div>
         <div class="tp" id="t-logros"><div class="badges" id="bd"></div><p class="note" style="margin-top:6px;text-align:center" id="bdn"></p></div>
       </div>
     </div>
-    <p class="hint">Es real: completa misiones, añade las tuyas y mira el perfil.</p>
+    <p class="hint">Es una demo: completa las misiones y mira el perfil.</p>
+  </div>
+</div></section>
+
+<section id="dentro" class="sec"><div class="wrap">
+  <div class="reveal"><p class="eyebrow">Dentro de la app</p><h2>Cuerpo, mente <b>y juego.</b></h2><p class="sub">Capturas reales de la versión que estamos probando.</p></div>
+  <div class="shots reveal" tabindex="0" role="group" aria-label="Capturas de la app">
+    <figure><img src="shots/hoy.png" alt="Pantalla Hoy con tu día y las tres puertas" loading="lazy" width="390" height="844"><figcaption>Tu personaje y tu día</figcaption></figure>
+    <figure><img src="shots/day.png" alt="Tres tareas para hoy" loading="lazy" width="390" height="844"><figcaption>Tres cosas para hoy</figcaption></figure>
+    <figure><img src="shots/workouts.png" alt="Lista de entrenos sin material" loading="lazy" width="390" height="844"><figcaption>Entrenos guiados</figcaption></figure>
+    <figure><img src="shots/mind.png" alt="Opciones de la sección Mente" loading="lazy" width="390" height="844"><figcaption>Calma, estudio y ayuda</figcaption></figure>
+    <figure><img src="shots/streak.png" alt="Llama de la racha y escudos" loading="lazy" width="390" height="844"><figcaption>Racha y escudos</figcaption></figure>
+    <figure><img src="shots/evolution.png" alt="Personaje el primer día y ahora" loading="lazy" width="390" height="844"><figcaption>Antes y ahora</figcaption></figure>
+  </div>
+  <div class="ach">
+    <div class="a on reveal"><span class="ic">🏃</span><h3>Cuerpo</h3><p>Entrenos de 7 a 12 minutos, recetas, «¿qué tengo en la nevera?», menú semanal, agua y sueño. Sin contar calorías.</p></div>
+    <div class="a on reveal"><span class="ic">🧠</span><h3>Mente</h3><p>Respiración, foco, plan de estudio, metas, lecciones de 3 minutos, diario y revisión semanal.</p></div>
+    <div class="a on reveal"><span class="ic">🎮</span><h3>Juego</h3><p>Personaje personalizable, cofres, tienda, tu cuarto, retos, resumen del mes y, con los amigos, liga y duelos.</p></div>
+    <div class="a on reveal"><span class="ic">🤍</span><h3>Si lo pasas mal</h3><p>Un test sobre lo que te pasa, un plan y teléfonos de ayuda gratuitos. Acompaña, no sustituye a un profesional.</p></div>
   </div>
 </div></section>
 
@@ -264,7 +289,7 @@
 </div></section>
 
 <section id="racha" class="sec"><div class="wrap">
-  <div class="reveal"><p class="eyebrow">Constancia</p><h2>No rompas <b>la racha.</b></h2><p class="sub">Cada día cuenta. Toca los cuadrados para marcar tus días y mira cómo crece tu racha. Sin penalizaciones: un día perdido no borra tu progreso.</p></div>
+  <div class="reveal"><p class="eyebrow">Constancia</p><h2>No rompas <b>la racha.</b></h2><p class="sub">Cada día cuenta. Toca los cuadrados para marcar tus días y mira cómo crece tu racha. Cada 7 días seguidos ganas un escudo que te salva un mal día.</p></div>
   <div class="reveal"><div class="heat" id="heat" role="group" aria-label="Calendario de rachas"></div>
     <div class="heatbar"><div><b id="hs">0</b>racha actual</div><div><b id="hb">0</b>mejor racha</div><div><b id="ht">0</b>días activos</div></div></div>
 </div></section>
@@ -278,9 +303,9 @@
   <div class="reveal"><p class="eyebrow">Tú decides</p><h2>¿Qué construimos <b>primero?</b></h2><p class="sub">Marca con el corazón lo que más te gustaría. Tus elecciones se envían con tu opinión al final y deciden el orden del desarrollo.</p></div>
   <div class="wl" id="wl"></div>
   <div class="rm reveal" aria-label="Hoja de ruta">
-    <div class="rmi now"><i>●</i><div><small>Ahora</small><h3>Primera versión</h3><p>Misiones, XP, niveles, cinco áreas, rachas y logros. Todo en tu móvil, sin cuenta.</p></div></div>
-    <div class="rmi"><i>2</i><div><small>Siguiente</small><h3>Recordatorios y sugerencias</h3><p>Avisos suaves, misiones sugeridas cada día y más logros.</p></div></div>
-    <div class="rmi"><i>3</i><div><small>Después</small><h3>Social</h3><p>Cuentas, amigos, retos y ranking. Solo si de verdad lo queréis.</p></div></div>
+    <div class="rmi now"><i>●</i><div><small>Ahora</small><h3>Pruebas en Android</h3><p>Misiones, personaje, cuerpo, mente y juego. Funciona sin cuenta.</p></div></div>
+    <div class="rmi"><i>2</i><div><small>Siguiente</small><h3>Beta</h3><p>Que la use más gente, arreglar lo que falle y abrir las cuentas para la liga y los duelos.</p></div></div>
+    <div class="rmi"><i>3</i><div><small>Después</small><h3>iPhone y tiendas</h3><p>Google Play y App Store, con lo que nos pidáis aquí.</p></div></div>
   </div>
 </div></section>
 
@@ -289,8 +314,8 @@
   <div class="faq reveal">
     <details><summary>¿Es gratis?</summary><p>La primera versión será gratuita y sin anuncios. Más adelante podrían existir extras opcionales; por eso preguntamos qué os parece justo en la encuesta.</p></details>
     <details><summary>¿Para qué móviles?</summary><p>Android e iPhone. Ahora mismo estamos en desarrollo; apúntate dejando tu email al final y te avisamos de la beta.</p></details>
-    <details><summary>¿Qué pasa con mis datos?</summary><p>La primera versión funciona sin cuenta y todo se guarda en tu móvil. No vendemos ni compartimos datos, y no hay publicidad.</p></details>
-    <details><summary>¿Y si un día no cumplo mis misiones?</summary><p>No pasa nada. Athox premia el progreso, no castiga los fallos: no pierdes niveles ni XP por un mal día.</p></details>
+    <details><summary>¿Qué pasa con mis datos?</summary><p>Funciona sin cuenta y todo se guarda en tu móvil. La cuenta es opcional, para la copia y los amigos. Diarios, sueño, comida y exámenes no salen del teléfono. No vendemos datos ni hay publicidad.</p></details>
+    <details><summary>¿Y si un día no cumplo mis misiones?</summary><p>No pierdes nivel ni XP. Si pasan días, tu personaje decae un poco y la racha se corta, salvo que tengas un escudo. En cuanto vuelves, se recupera.</p></details>
     <details><summary>¿Tengo que ser “gamer”?</summary><p>No. Es para cualquiera que quiera ser más constante. El juego es solo la forma de hacerlo más motivante.</p></details>
     <details><summary>¿Puedo proponer ideas?</summary><p>Claro, para eso está la encuesta de abajo. Leemos todas las respuestas.</p></details>
   </div>
@@ -393,7 +418,7 @@ let ac=0;$('#ach').innerHTML=AC.map((a,i)=>`<button class="a reveal" data-i="${i
 $$('.a').forEach(b=>{io.observe(b);b.onclick=()=>{if(b.classList.contains('on'))return;b.classList.add('on');b.setAttribute('aria-pressed','true');b.querySelector('.lock').textContent='Desbloqueado';ac++;$('#ac').textContent=ac;toast('🏆 Logro: '+AC[+b.dataset.i][1]);gain('ach',20);if(ac===8){confetti(200);toast('👑 ¡Los has desbloqueado todos!')}}});
 
 /* ---------- wishlist ---------- */
-const WL=[['🔔','Recordatorios inteligentes','Un aviso justo cuando lo necesitas.','Siguiente'],['🎯','Misiones sugeridas cada día','Retos nuevos sin pensar.','Siguiente'],['👥','Retos con amigos','Competid o cooperad.','Después'],['🏰','Gremios y ranking','Metas en equipo.','Después'],['📊','Estadísticas y gráficas','Tu evolución semana a semana.','Siguiente'],['🎁','Recompensas reales','Premios que tú defines.','Idea'],['🎨','Temas y personalización','Tu app, a tu estilo.','Siguiente'],['⌚','Widgets y reloj','Marca misiones sin abrir la app.','Idea']];
+const WL=[['👟','Contar pasos','Que sume lo que andas.','Idea'],['🍎','Versión para iPhone','La misma app en tu iPhone.','Siguiente'],['🏫','Retos por clase o grupo','Metas en equipo.','Después'],['⌚','Reloj','Marca misiones desde la muñeca.','Idea'],['🌍','Más idiomas','Catalán e inglés.','Después'],['🧘','Más entrenos y meditaciones','Contenido nuevo cada mes.','Idea'],['🛒','Lista de la compra compartida','Con quien vives.','Idea'],['👨‍👩‍👧','Modo familia','Retos en casa.','Idea']];
 const wish=new Set();$('#wl').innerHTML=WL.map((w,i)=>`<button class="w reveal" data-i="${i}" aria-pressed="false"><span class="ph">${w[0]}</span><span><span class="st">${w[3]}</span><h3>${w[1]}</h3><p>${w[2]}</p></span><span class="heart">♥</span></button>`).join('');
 $$('.w').forEach(b=>{io.observe(b);b.onclick=()=>{const k=WL[+b.dataset.i][1];const on=b.classList.toggle('on');b.setAttribute('aria-pressed',on);on?wish.add(k):wish.delete(k);if(on){gain('wl'+k,10);if(wish.size===1)toast('♥ Lo guardamos con tu opinión al final')}}});
 
