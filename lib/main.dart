@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'app.dart';
 import 'core/brand.dart';
+import 'core/intro.dart';
 import 'core/theme.dart';
 import 'features/progress/data/game_repository.dart';
 import 'features/progress/ui/game_controller.dart';
@@ -28,6 +29,7 @@ class Startup extends StatefulWidget {
 
 class _StartupState extends State<Startup> {
   late Future<GameRepository> _loading = _load();
+  bool _introDone = false;
   Future<GameRepository> _load() async {
     await Hive.initFlutter();
     final repository = HiveGameRepository(await Hive.openBox<String>('athox'));
@@ -40,6 +42,15 @@ class _StartupState extends State<Startup> {
   Widget build(BuildContext context) => FutureBuilder<GameRepository>(
     future: _loading,
     builder: (context, snapshot) {
+      if (!_introDone) {
+        return Directionality(
+          textDirection: TextDirection.ltr,
+          child: MediaQuery.fromView(
+            view: View.of(context),
+            child: AthoxIntro(onDone: () => setState(() => _introDone = true)),
+          ),
+        );
+      }
       if (snapshot.hasData) {
         return ProviderScope(
           overrides: [repositoryProvider.overrideWithValue(snapshot.data!)],
