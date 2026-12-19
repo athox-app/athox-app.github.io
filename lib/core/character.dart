@@ -249,28 +249,63 @@ class CharacterPainter extends CustomPainter {
     }
 
     // Piernas y zapatillas
-    final trousers = _c(0xFF44444A, 0xFF23233A);
+    final skin = Color.lerp(
+      const Color(0xFFA9A595),
+      Color(look.of(Slot.skin).color),
+      .25 + .75 * form,
+    )!;
+    final bottom = look.of(Slot.bottom).id;
+    final trousers = switch (bottom) {
+      'jeans' => _c(0xFF4A4D55, 0xFF5B84B8),
+      'cargo' => _c(0xFF4B4A42, 0xFF6F7048),
+      'shorts' => _c(0xFF4A4A4A, 0xFFC9B79A),
+      _ => _c(0xFF44444A, 0xFF23233A),
+    };
+    final legWidth = _l(15, 19) + (bottom == 'jeans' ? 7 : 0);
     for (final (foot, side) in [(leftFoot, -1.0), (rightFoot, 1.0)]) {
       final from = hip + Offset(side * _l(8, 13), 0);
       // Rodillas juntas y dobladas al principio, rectas al final.
       final knee =
           Offset.lerp(from, foot, .5)! + Offset(_l(-side * 20, side * 2), 0);
-      canvas.drawPath(bend(from, knee, foot), stroke(trousers, _l(15, 19)));
-      canvas.drawLine(
-        foot,
-        foot + Offset(side * 13, 1),
-        stroke(_c(0xFF5A5148, 0xFFE9D9B6), 12),
-      );
+      if (bottom == 'shorts') {
+        canvas.drawPath(bend(from, knee, foot), stroke(skin, 13));
+        canvas.drawLine(
+          from,
+          Offset.lerp(from, knee, .9)!,
+          stroke(trousers, legWidth + 2),
+        );
+      } else {
+        canvas.drawPath(bend(from, knee, foot), stroke(trousers, legWidth));
+      }
+      if (bottom == 'cargo') {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromCenter(
+              center: knee + Offset(side * 8, -4),
+              width: 13,
+              height: 17,
+            ),
+            const Radius.circular(4),
+          ),
+          Paint()..color = Color.lerp(trousers, Colors.black, .25)!,
+        );
+      }
+      _shoe(canvas, look.of(Slot.shoes).id, foot, side, stroke);
     }
 
     // Torso: la espalda curvada se endereza
     final shirt = Color.lerp(
       const Color(0xFF67645C),
-      Color(look.of(Slot.outfit).color),
+      Color(
+        look.of(Slot.top).id == 'denim'
+            ? 0xFF4E79A8
+            : look.of(Slot.outfit).color,
+      ),
       form,
     )!;
     final spine = Offset.lerp(hip, neck, .5)! + Offset(_l(26, 0), _l(-12, 0));
-    final waist = _l(15, 17);
+    final top = look.of(Slot.top).id;
+    final waist = _l(15, 17) + (top == 'hoodie' || top == 'puffer' ? 7 : 0);
     final torso = Path()
       ..moveTo(leftShoulder.dx, leftShoulder.dy)
       ..quadraticBezierTo(
@@ -294,7 +329,8 @@ class CharacterPainter extends CustomPainter {
       )
       ..close();
     canvas.drawPath(torso, Paint()..color = shirt);
-    canvas.drawPath(torso, stroke(shirt, 8));
+    canvas.drawPath(torso, stroke(shirt, top == 'puffer' ? 15 : 8));
+    _garment(canvas, top, neck, hip, spine, waist, shirt, stroke);
 
     // Manchas y remiendo que desaparecen
     if (form < .4) {
@@ -304,7 +340,7 @@ class CharacterPainter extends CustomPainter {
       canvas.drawCircle(spine + const Offset(10, -6), 3.5, dirt);
     }
     // Emblema de athox
-    if (form > .35) {
+    if (form > .35 && (top == 'tee' || top == 'hoodie')) {
       final e = Offset.lerp(neck, hip, .42)!;
       final r = 6 + 4 * _from(.35);
       canvas.drawPath(
@@ -319,19 +355,44 @@ class CharacterPainter extends CustomPainter {
     }
 
     // Brazos: colgando al principio, en jarras al final
-    final skin = Color.lerp(
-      const Color(0xFFA9A595),
-      Color(look.of(Slot.skin).color),
-      .25 + .75 * form,
-    )!;
+    final sleeve =
+        _l(10, 15) +
+        switch (top) {
+          'puffer' => 8,
+          'hoodie' => 4,
+          _ => 0,
+        };
     for (final (shoulder, hand, side) in [
       (leftShoulder, leftHand, -1.0),
       (rightShoulder, rightHand, 1.0),
     ]) {
       final elbow =
           Offset.lerp(shoulder, hand, .5)! + Offset(side * _l(2, 24), 0);
-      canvas.drawPath(bend(shoulder, elbow, hand), stroke(shirt, _l(10, 15)));
+      final arm = bend(shoulder, elbow, hand);
+      if (top == 'tee' || top == 'jersey') {
+        canvas.drawPath(arm, stroke(skin, _l(8, 11)));
+        final metric = arm.computeMetrics().first;
+        canvas.drawPath(
+          metric.extractPath(0, metric.length * .45),
+          stroke(shirt, sleeve),
+        );
+      } else {
+        canvas.drawPath(arm, stroke(shirt, sleeve));
+      }
+      if (top == 'tracksuit') {
+        canvas.drawPath(arm, stroke(Colors.white.withValues(alpha: form), 3));
+      }
       canvas.drawCircle(hand, _l(6.5, 8), Paint()..color = skin);
+    }
+    if (top == 'hoodie') {
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: neck + const Offset(0, 2),
+          width: 56,
+          height: 26,
+        ),
+        Paint()..color = Color.lerp(shirt, Colors.black, .3)!,
+      );
     }
 
     // Cabeza, ladeada al principio
@@ -345,35 +406,9 @@ class CharacterPainter extends CustomPainter {
     )!;
     final style = look.of(Slot.hair).id;
     final fill = Paint()..color = hair;
-    // Lo que va por detrás de la cara.
-    if (style == 'long') {
-      canvas.drawRRect(
-        RRect.fromLTRBR(-36, -20, 36, 44, const Radius.circular(26)),
-        fill,
-      );
-    }
-    if (style == 'bun') canvas.drawCircle(const Offset(0, -38), 13, fill);
+    _hairBehind(canvas, style, fill, stroke);
     canvas.drawCircle(Offset.zero, 30, Paint()..color = skin);
-
-    canvas.drawPath(
-      Path()
-        ..moveTo(-30, -4)
-        ..cubicTo(-32, -44, 32, -44, 30, -4)
-        ..quadraticBezierTo(12, _l(-12, -28), -30, -4),
-      fill,
-    );
-    if (style == 'spiky') {
-      for (var i = -2; i <= 2; i++) {
-        final x = i * 11.0;
-        canvas.drawPath(
-          Path()
-            ..moveTo(x - 9, -26)
-            ..lineTo(x + i * 3, -46 + i.abs() * 3)
-            ..lineTo(x + 9, -26),
-          fill,
-        );
-      }
-    }
+    _hairFront(canvas, style, fill, stroke);
     // Pelos revueltos
     if (form < .5) {
       final mess = stroke(hair.withValues(alpha: 1 - form * 2), 3);
@@ -475,6 +510,298 @@ class CharacterPainter extends CustomPainter {
     }
   }
 
+  void _shoe(
+    Canvas canvas,
+    String id,
+    Offset foot,
+    double side,
+    Paint Function(Color, double) stroke,
+  ) {
+    final end = foot + Offset(side * 13, 1);
+    switch (id) {
+      case 'chunky':
+        canvas.drawLine(
+          foot + const Offset(0, 4),
+          end + const Offset(0, 4),
+          stroke(_c(0xFF55524C, 0xFFB9B4A6), 14),
+        );
+        canvas.drawLine(
+          foot + const Offset(0, -2),
+          end + const Offset(0, -1),
+          stroke(_c(0xFF6A665E, 0xFFF4F2EC), 14),
+        );
+      case 'retro':
+        canvas.drawLine(foot, end, stroke(_c(0xFF66625A, 0xFFF4F2EC), 12));
+        canvas.drawLine(
+          foot + Offset(side * 2, -1),
+          foot + Offset(side * 10, 2),
+          stroke(_c(0xFF3A3A3A, 0xFF15151A), 3),
+        );
+        canvas.drawLine(
+          foot + const Offset(0, 6),
+          end + const Offset(0, 6),
+          stroke(const Color(0xFFB07B45), 3),
+        );
+      case 'boots':
+        final leather = _c(0xFF4A443C, 0xFFB7813F);
+        canvas.drawLine(foot + const Offset(0, -12), foot, stroke(leather, 17));
+        canvas.drawLine(foot, end, stroke(leather, 14));
+        canvas.drawLine(
+          foot + const Offset(0, 7),
+          end + const Offset(0, 6),
+          stroke(const Color(0xFF2A1D12), 4),
+        );
+      default:
+        canvas.drawLine(foot, end, stroke(_c(0xFF5A5148, 0xFFE9D9B6), 12));
+    }
+  }
+
+  /// Lo que distingue a cada prenda, sobre el torso ya pintado.
+  void _garment(
+    Canvas canvas,
+    String id,
+    Offset neck,
+    Offset hip,
+    Offset spine,
+    double waist,
+    Color base,
+    Paint Function(Color, double) stroke,
+  ) {
+    final dark = Color.lerp(base, Colors.black, .35)!;
+    final chest = Offset.lerp(neck, hip, .35)!;
+    final hem = hip + const Offset(0, 2);
+    final white = _c(0xFF8A877F, 0xFFF4F2EC);
+    switch (id) {
+      case 'hoodie':
+        canvas.drawPath(
+          Path()
+            ..moveTo(hem.dx - 14, hem.dy)
+            ..lineTo(hem.dx - 9, hem.dy - 16)
+            ..lineTo(hem.dx + 9, hem.dy - 16)
+            ..lineTo(hem.dx + 14, hem.dy),
+          stroke(dark, 2.5),
+        );
+        for (final x in const [-6.0, 6.0]) {
+          canvas.drawLine(
+            neck + Offset(x, 6),
+            neck + Offset(x * 1.3, 26),
+            stroke(white, 2),
+          );
+        }
+      case 'bomber' || 'tracksuit':
+        canvas.drawLine(neck + const Offset(0, 4), hem, stroke(dark, 2.5));
+        canvas.drawLine(
+          hem + Offset(-waist, 0),
+          hem + Offset(waist, 0),
+          stroke(dark, 7),
+        );
+        for (final s in const [-1.0, 1.0]) {
+          canvas.drawLine(
+            neck + Offset(s * 13, 2),
+            neck + Offset(0, 9),
+            stroke(id == 'bomber' ? dark : white, 5),
+          );
+        }
+      case 'puffer':
+        for (final t in const [.25, .5, .75]) {
+          final y = Offset.lerp(neck, hem, t)!;
+          canvas.drawPath(
+            Path()
+              ..moveTo(y.dx - waist - 6, y.dy - 2)
+              ..quadraticBezierTo(y.dx, y.dy + 6, y.dx + waist + 6, y.dy - 2),
+            stroke(dark, 2.5),
+          );
+        }
+        canvas.drawLine(neck + const Offset(0, 4), hem, stroke(dark, 2.5));
+      case 'jersey':
+        for (final x in const [-11.0, 0.0, 11.0]) {
+          canvas.drawLine(
+            neck + Offset(x, 14),
+            hem + Offset(x * .9, -3),
+            stroke(white.withValues(alpha: .85), 5),
+          );
+        }
+        canvas.drawPath(
+          Path()
+            ..moveTo(neck.dx - 9, neck.dy + 1)
+            ..lineTo(neck.dx, neck.dy + 13)
+            ..lineTo(neck.dx + 9, neck.dy + 1),
+          stroke(dark, 3),
+        );
+        canvas.drawCircle(chest + const Offset(0, 8), 9, Paint()..color = dark);
+        canvas.drawLine(
+          chest + const Offset(0, 3),
+          chest + const Offset(0, 13),
+          stroke(white, 3),
+        );
+      case 'denim':
+        canvas.drawPath(
+          Path()
+            ..moveTo(neck.dx - 11, neck.dy + 2)
+            ..lineTo(hem.dx - 5, hem.dy)
+            ..lineTo(hem.dx + 5, hem.dy)
+            ..lineTo(neck.dx + 11, neck.dy + 2)
+            ..close(),
+          Paint()..color = white,
+        );
+        for (final s in const [-1.0, 1.0]) {
+          canvas.drawLine(
+            neck + Offset(s * 17, 3),
+            neck + Offset(s * 6, 16),
+            stroke(dark, 5),
+          );
+          canvas.drawLine(
+            chest + Offset(s * 11, 6),
+            chest + Offset(s * 21, 6),
+            stroke(dark, 3),
+          );
+        }
+    }
+  }
+
+  void _hairBehind(
+    Canvas canvas,
+    String style,
+    Paint fill,
+    Paint Function(Color, double) stroke,
+  ) {
+    switch (style) {
+      case 'long':
+        // Dos caídas a los lados: bajo la barbilla no, que parece barba.
+        for (final side in const [-1.0, 1.0]) {
+          canvas.drawPath(
+            Path()
+              ..moveTo(0, -34)
+              ..cubicTo(side * 44, -36, side * 34, 14, side * 44, 46)
+              ..quadraticBezierTo(side * 30, 52, side * 19, 44)
+              ..quadraticBezierTo(side * 27, 14, side * 20, -8)
+              ..close(),
+            fill,
+          );
+        }
+      case 'bun':
+        canvas.drawCircle(const Offset(0, -38), 13, fill);
+      case 'mullet':
+        canvas.drawPath(
+          Path()
+            ..moveTo(-31, -6)
+            ..quadraticBezierTo(-36, 26, -42, 40)
+            ..quadraticBezierTo(-22, 36, -14, 24)
+            ..lineTo(14, 24)
+            ..quadraticBezierTo(22, 36, 42, 40)
+            ..quadraticBezierTo(36, 26, 31, -6)
+            ..close(),
+          fill,
+        );
+      case 'ponytail':
+        canvas.drawPath(
+          Path()
+            ..moveTo(18, -24)
+            ..cubicTo(56, -34, 52, 14, 38, 38)
+            ..cubicTo(40, 10, 34, -6, 18, -10)
+            ..close(),
+          fill,
+        );
+    }
+  }
+
+  void _hairFront(
+    Canvas canvas,
+    String style,
+    Paint fill,
+    Paint Function(Color, double) stroke,
+  ) {
+    void cap(double fringe) => canvas.drawPath(
+      Path()
+        ..moveTo(-30, -4)
+        ..cubicTo(-32, -44, 32, -44, 30, -4)
+        ..quadraticBezierTo(12, fringe, -30, -4),
+      fill,
+    );
+    const skull = Rect.fromLTRB(-30, -31, 30, 29);
+    switch (style) {
+      case 'buzz':
+        canvas.drawArc(
+          skull,
+          math.pi * 1.05,
+          math.pi * .9,
+          false,
+          stroke(fill.color.withValues(alpha: .75), 7),
+        );
+      case 'fade':
+        canvas.drawArc(
+          skull,
+          math.pi * .98,
+          math.pi * 1.04,
+          false,
+          stroke(fill.color.withValues(alpha: .35), 6),
+        );
+        canvas.drawPath(
+          Path()
+            ..moveTo(-22, -20)
+            ..cubicTo(-28, -48, 22, -52, 30, -30)
+            ..quadraticBezierTo(26, -18, 22, -20)
+            ..quadraticBezierTo(2, -28, -22, -20),
+          fill,
+        );
+      case 'curtain':
+        for (final s in const [-1.0, 1.0]) {
+          canvas.drawPath(
+            Path()
+              ..moveTo(0, -30)
+              ..cubicTo(s * 24, -46, s * 42, -14, s * 31, 8)
+              ..quadraticBezierTo(s * 27, -14, s * 13, -15)
+              ..quadraticBezierTo(s * 3, -18, 0, -30),
+            fill,
+          );
+        }
+      case 'curly':
+        cap(-24);
+        for (var i = 0; i <= 8; i++) {
+          final a = math.pi + i * math.pi / 8;
+          canvas.drawCircle(
+            Offset(math.cos(a) * 29, math.sin(a) * 29 - 3),
+            10,
+            fill,
+          );
+        }
+        for (final x in const [-14.0, 0.0, 14.0]) {
+          canvas.drawCircle(Offset(x, -23), 8, fill);
+        }
+      case 'braids':
+        cap(-22);
+        for (final s in const [-1.0, 1.0]) {
+          for (var i = 0; i < 5; i++) {
+            canvas.drawCircle(Offset(s * (31 + i * 1.5), i * 10.0), 7, fill);
+          }
+          canvas.drawCircle(
+            Offset(s * 37.5, 48),
+            4,
+            Paint()..color = champagne,
+          );
+        }
+        canvas.drawLine(
+          const Offset(0, -34),
+          const Offset(0, -20),
+          stroke(Colors.black26, 2),
+        );
+      case 'spiky':
+        cap(_l(-12, -28));
+        for (var i = -2; i <= 2; i++) {
+          final x = i * 11.0;
+          canvas.drawPath(
+            Path()
+              ..moveTo(x - 9, -26)
+              ..lineTo(x + i * 3, -46 + i.abs() * 3)
+              ..lineTo(x + 9, -26),
+            fill,
+          );
+        }
+      default:
+        cap(_l(-12, -28));
+    }
+  }
+
   void _accessory(
     Canvas canvas,
     String id,
@@ -482,6 +809,49 @@ class CharacterPainter extends CustomPainter {
   ) {
     const dark = Color(0xFF111118);
     switch (id) {
+      case 'beanie':
+        final wool = Paint()..color = const Color(0xFF2F6F62);
+        canvas.drawArc(
+          const Rect.fromLTRB(-32, -46, 32, 14),
+          math.pi,
+          math.pi,
+          true,
+          wool,
+        );
+        canvas.drawLine(
+          const Offset(-30, -17),
+          const Offset(30, -17),
+          stroke(Color.lerp(wool.color, Colors.black, .25)!, 10),
+        );
+      case 'bucket':
+        final cloth = Paint()..color = const Color(0xFFD8CDB4);
+        canvas.drawPath(
+          Path()
+            ..moveTo(-24, -18)
+            ..lineTo(-19, -40)
+            ..lineTo(19, -40)
+            ..lineTo(24, -18)
+            ..close(),
+          cloth,
+        );
+        canvas.drawLine(
+          const Offset(-36, -14),
+          const Offset(36, -14),
+          stroke(cloth.color, 9),
+        );
+      case 'chain':
+        canvas.drawArc(
+          const Rect.fromLTRB(-17, 16, 17, 50),
+          0,
+          math.pi,
+          false,
+          stroke(const Color(0xFFF2CF73), 3.5),
+        );
+        canvas.drawCircle(
+          const Offset(0, 52),
+          5,
+          Paint()..color = const Color(0xFFF2CF73),
+        );
       case 'glasses' || 'shades':
         for (final x in const [-11.0, 11.0]) {
           if (id == 'shades') {

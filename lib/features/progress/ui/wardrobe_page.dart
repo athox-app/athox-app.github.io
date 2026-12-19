@@ -191,12 +191,16 @@ class _Item extends StatelessWidget {
               child: OverflowBox(
                 maxWidth: 170,
                 maxHeight: 221,
-                alignment: item.slot == Slot.pet
-                    ? const Alignment(.9, .85)
-                    : const Alignment(0, -.55),
+                alignment: switch (item.slot) {
+                  Slot.pet => const Alignment(.9, .85),
+                  Slot.bottom => const Alignment(0, .5),
+                  Slot.shoes => const Alignment(0, .95),
+                  Slot.top || Slot.outfit => const Alignment(0, -.15),
+                  _ => const Alignment(0, -.6),
+                },
                 child: CustomPaint(
                   size: const Size(150, 195),
-                  painter: CharacterPainter(.8, .2, 0, preview),
+                  painter: CharacterPainter(.68, .2, 0, preview),
                 ),
               ),
             ),
