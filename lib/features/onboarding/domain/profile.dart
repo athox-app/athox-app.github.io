@@ -138,12 +138,73 @@ const _challenges = {
   'time': 'Reto: apunta en qué se te va un día entero',
 };
 
+/// Versiones más duras, desde el nivel 3 y desde el nivel 6.
+const _harder = {
+  'gym': ['Entrenar dos veces', 'Entrenar tres veces'],
+  'run': ['Caminar o correr 30 minutos', 'Caminar o correr 45 minutos'],
+  'sleep': ['Acostarme antes de las 11:30', 'Acostarme antes de las 11'],
+  'food': ['Cocinar sano y sin picar', 'Un día entero comiendo bien'],
+  'read': ['Leer 20 páginas', 'Leer 30 páginas'],
+  'study': ['Estudiar 45 minutos sin móvil', 'Estudiar 90 minutos sin móvil'],
+  'calm': ['Meditar 10 minutos', 'Meditar 20 minutos'],
+  'save': ['Anotar gastos y evitar un capricho', 'Un día sin gastar nada'],
+  'business': ['Una hora para mi proyecto', 'Dos horas para mi proyecto'],
+  'music': ['Practicar 30 minutos', 'Practicar 45 minutos'],
+  'art': ['Dibujar 30 minutos', 'Dibujar 45 minutos'],
+};
+
+int tierFor(int level) => level >= 6 ? 2 : (level >= 3 ? 1 : 0);
+
+/// La misma misión conserva su clave aunque cambie de dificultad.
+String missionKey(String title) {
+  for (final entry in _harder.entries) {
+    if (entry.value.contains(title)) {
+      return interests.firstWhere((i) => i.id == entry.key).mission;
+    }
+  }
+  return title;
+}
+
+Interest _levelled(Interest i, int tier) {
+  final titles = _harder[i.id];
+  if (tier == 0 || titles == null) return i;
+  return Interest(
+    i.id,
+    i.emoji,
+    i.label,
+    i.stat,
+    titles[tier - 1],
+    i.cadence,
+    i.difficulty,
+  );
+}
+
 /// El plan completo: misiones del día, un objetivo semanal por área y un reto
 /// contra lo que más te frena.
-List<Interest> planFor(PlayerProfile profile) {
+List<Interest> planFor(PlayerProfile profile, [int level = 1]) {
   final areas = profile.areas.isEmpty ? [LifeStat.health] : profile.areas;
   return [
-    ..._routine(profile),
+    for (final idea in _routine(profile)) _levelled(idea, tierFor(level)),
+    if (level >= 3)
+      Interest(
+        'unlock-3',
+        '🔓',
+        '',
+        areas.first,
+        'Reto de nivel: un día sin redes sociales',
+        Cadence.once,
+        Difficulty.ambitious,
+      ),
+    if (level >= 6)
+      Interest(
+        'unlock-6',
+        '👑',
+        '',
+        areas.last,
+        'Reto maestro: termina lo que llevas un mes aplazando',
+        Cadence.once,
+        Difficulty.ambitious,
+      ),
     for (final area in areas)
       Interest(
         'week-${area.name}',
@@ -168,8 +229,8 @@ List<Interest> planFor(PlayerProfile profile) {
 }
 
 /// El plan como misiones. El id sale del título para que no se dupliquen.
-List<Mission> missionsFor(PlayerProfile profile) => [
-  for (final idea in planFor(profile))
+List<Mission> missionsFor(PlayerProfile profile, [int level = 1]) => [
+  for (final idea in planFor(profile, level))
     Mission(
       id: 'plan:${idea.mission}',
       title: idea.mission,

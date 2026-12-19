@@ -67,7 +67,10 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     try {
       await ref
           .read(gameProvider.notifier)
-          .setProfile(_profile, missionsFor(_profile));
+          .setProfile(
+            _profile,
+            missionsFor(_profile, ref.read(gameProvider).level.level),
+          );
       HapticFeedback.heavyImpact();
       widget.onDone?.call();
     } catch (_) {

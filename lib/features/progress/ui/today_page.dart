@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +11,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../missions/ui/mission_tile.dart';
 import '../domain/extras.dart';
 import 'boss_card.dart';
+import 'chest.dart';
 import 'dashboard.dart';
 import 'game_controller.dart';
 import 'progress_card.dart';
@@ -68,8 +70,23 @@ class TodayPage extends ConsumerWidget {
         ),
         const SizedBox(height: 18),
       ],
-      item(CharacterCard(xp: game.xp, idle: idleDays(game, now))),
+      item(
+        CharacterCard(
+          xp: game.xp,
+          idle: idleDays(game, now),
+          look: game.style,
+          footer: OutlinedButton.icon(
+            onPressed: () => context.push('/wardrobe'),
+            icon: const Icon(CupertinoIcons.wand_stars),
+            label: const Text('Armario'),
+          ),
+        ),
+      ),
       const SizedBox(height: 18),
+      if (active.isNotEmpty) ...[
+        item(ChestBanner(game: game, now: now)),
+        const SizedBox(height: 18),
+      ],
       item(ProgressCard(game: game)),
       const SizedBox(height: 30),
       if (active.isNotEmpty) ...[
@@ -91,7 +108,12 @@ class TodayPage extends ConsumerWidget {
       item(ShopRow(game: game, now: now)),
       if (active.isNotEmpty) ...[
         const SizedBox(height: 22),
-        item(BossCard(boss: WeeklyBoss.of(game, now))),
+        item(
+          GestureDetector(
+            onTap: () => context.push('/boss'),
+            child: BossCard(boss: WeeklyBoss.of(game, now)),
+          ),
+        ),
         const SizedBox(height: 14),
         item(
           Row(

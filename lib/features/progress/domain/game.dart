@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import '../../missions/domain/mission.dart';
 import '../../onboarding/domain/profile.dart';
+import 'cosmetics.dart';
 
 class LevelProgress {
   const LevelProgress(this.level, this.earned, this.required);
@@ -92,7 +93,14 @@ class GameState {
     List<String> frozen = const [],
     this.spent = 0,
     this.profile,
-  }) : missions = List.unmodifiable(missions),
+    this.bonus = 0,
+    List<String> chests = const [],
+    List<String> owned = const [],
+    Map<String, String> look = const {},
+  }) : chests = List.unmodifiable(chests),
+       owned = List.unmodifiable(owned),
+       look = Map.unmodifiable(look),
+       missions = List.unmodifiable(missions),
        completions = List.unmodifiable(completions),
        frozen = List.unmodifiable(frozen);
 
@@ -100,10 +108,15 @@ class GameState {
   final List<String> frozen;
   final int spent;
   final PlayerProfile? profile;
+
+  /// Monedas ganadas en cofres.
+  final int bonus;
+  final List<String> chests, owned;
+  final Map<String, String> look;
   static const freezeCost = 50;
 
   /// 1 moneda por cada 5 XP.
-  int get coins => math.max(0, xp ~/ 5 - spent);
+  int get coins => math.max(0, xp ~/ 5 + bonus - spent);
 
   GameState _with({
     List<Mission>? missions,
@@ -111,31 +124,97 @@ class GameState {
     List<String>? frozen,
     int? spent,
     PlayerProfile? profile,
+    int? bonus,
+    List<String>? chests,
+    List<String>? owned,
+    Map<String, String>? look,
   }) => GameState(
     missions: missions ?? this.missions,
     completions: completions ?? this.completions,
     frozen: frozen ?? this.frozen,
     spent: spent ?? this.spent,
     profile: profile ?? this.profile,
+    bonus: bonus ?? this.bonus,
+    chests: chests ?? this.chests,
+    owned: owned ?? this.owned,
+    look: look ?? this.look,
   );
 
   /// Guarda el test y deja activas exactamente las misiones del plan. Las que
-  /// ya existían (por título) conservan su historial.
+  /// ya existían conservan su id y su historial, aunque cambien de dificultad.
   GameState onboard(PlayerProfile profile, List<Mission> plan) {
-    final wanted = plan.map((m) => m.title).toSet();
+    final wanted = {for (final m in plan) missionKey(m.title): m};
     final kept = <String>{};
-    final synced = [
-      for (final m in missions)
-        wanted.contains(m.title) && kept.add(m.title)
-            ? m.restore()
+    final synced = <Mission>[];
+    for (final m in missions) {
+      final key = missionKey(m.title);
+      final next = wanted[key];
+      synced.add(
+        next != null && kept.add(key)
+            ? Mission(
+                id: m.id,
+                title: next.title,
+                stat: next.stat,
+                cadence: next.cadence,
+                difficulty: next.difficulty,
+              )
             : m.archive(),
-    ];
+      );
+    }
     return plan
-        .where((m) => !kept.contains(m.title))
+        .where((m) => !kept.contains(missionKey(m.title)))
         .fold(
           _with(profile: profile, missions: synced),
           (game, m) => game.add(m),
         );
+  }
+
+  /// Ajusta las misiones al nivel actual.
+  GameState synced() => profile == null
+      ? this
+      : onboard(profile!, missionsFor(profile!, level.level));
+
+  bool countsForChest(Mission m) => !m.archived && m.cadence == Cadence.daily;
+  bool openedChest(DateTime now) => chests.contains(dayKey(now));
+  bool canOpenChest(DateTime now) {
+    final daily = missions.where(countsForChest);
+    return !openedChest(now) &&
+        daily.isNotEmpty &&
+        daily.every((m) => isDone(m, now));
+  }
+
+  (GameState, ChestPrize?) openChest(DateTime now, math.Random random) {
+    if (!canOpenChest(now)) return (this, null);
+    final amount = random.nextInt(10) == 0 ? 100 : 10 + random.nextInt(31);
+    final rare = cosmetics
+        .where((c) => c.price > 0 && c.price <= 150 && !owns(c))
+        .toList();
+    final item = rare.isNotEmpty && random.nextInt(8) == 0
+        ? rare[random.nextInt(rare.length)]
+        : null;
+    return (
+      _with(
+        chests: [...chests, dayKey(now)],
+        bonus: bonus + amount,
+        owned: [...owned, if (item != null) item.id],
+      ),
+      ChestPrize(amount, item),
+    );
+  }
+
+  Look get style => Look(look);
+  bool owns(Cosmetic c) => c.price == 0 || owned.contains(c.id);
+
+  /// Se pone algo; si aún no es suyo y le llega, lo compra.
+  GameState wear(String id) {
+    final c = cosmeticById(id);
+    if (c == null || (!owns(c) && coins < c.price)) return this;
+    final buy = !owns(c);
+    return _with(
+      look: style.wear(c).worn,
+      owned: buy ? [...owned, id] : owned,
+      spent: buy ? spent + c.price : spent,
+    );
   }
 
   GameState redeem(String id) {
@@ -269,6 +348,10 @@ class GameState {
     'completions': completions.map((c) => c.toJson()).toList(),
     'frozen': frozen,
     'spent': spent,
+    'bonus': bonus,
+    'chests': chests,
+    'owned': owned,
+    'look': look,
     if (profile != null) 'profile': profile!.toJson(),
   };
   factory GameState.fromJson(Map<String, dynamic> json) {
@@ -283,6 +366,10 @@ class GameState {
       // Claves nuevas: los datos guardados antes no las tienen.
       frozen: ((json['frozen'] ?? const []) as List).cast<String>(),
       spent: (json['spent'] ?? 0) as int,
+      bonus: (json['bonus'] ?? 0) as int,
+      chests: ((json['chests'] ?? const []) as List).cast<String>(),
+      owned: ((json['owned'] ?? const []) as List).cast<String>(),
+      look: Map<String, String>.from((json['look'] ?? const {}) as Map),
       profile: json['profile'] == null
           ? null
           : PlayerProfile.fromJson(

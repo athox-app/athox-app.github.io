@@ -1,4 +1,6 @@
+import 'dart:math';
 import 'package:athox/core/reminders.dart';
+import 'package:athox/features/progress/domain/cosmetics.dart';
 import 'game_test.dart' show mission;
 import 'package:athox/features/missions/domain/mission.dart';
 import 'package:athox/features/onboarding/domain/profile.dart';
@@ -92,6 +94,31 @@ void main() {
     expect(later.first.title, 'Tu personaje está empeorando');
     final done = remindersFor(game, DateTime(2026, 1, 1, 12));
     expect(done.first.at.day, 2);
+  });
+
+  test('cofre, armario y misiones que suben de nivel', () {
+    final day = DateTime(2026, 1, 1, 10);
+    var game = GameState(missions: [mission()]);
+    expect(game.canOpenChest(day), isFalse);
+    game = game.complete('a', day);
+    final (opened, prize) = game.openChest(day, Random(1));
+    expect(prize!.coins, greaterThan(0));
+    expect(opened.coins, game.coins + prize.coins);
+    expect(opened.openChest(day, Random(1)).$2, isNull);
+    final rich = GameState(bonus: 100).wear('glasses');
+    expect(rich.coins, 40);
+    expect(rich.style.of(Slot.accessory).id, 'glasses');
+    expect(rich.wear('gold').coins, 40);
+    expect(GameState.fromJson(rich.toJson()).owned, ['glasses']);
+
+    const profile = PlayerProfile(areas: [LifeStat.mind], interests: ['read']);
+    final start = GameState().onboard(profile, missionsFor(profile));
+    final later = start.onboard(profile, missionsFor(profile, 3));
+    final read = later.missions.firstWhere((m) => m.title == 'Leer 20 páginas');
+    expect(
+      read.id,
+      start.missions.firstWhere((m) => m.title == 'Leer 10 páginas').id,
+    );
   });
 
   test('el jefe solo recibe daño de la semana y recuerda los derrotados', () {

@@ -53,7 +53,8 @@ class _MissionTileState extends ConsumerState<MissionTile> {
       messenger.showSnackBar(SnackBar(content: Text(l.clockError)));
     } else if (overlay.mounted) {
       showBurst(overlay, at, '+${widget.mission.difficulty.xp} XP');
-      showCheer(overlay, formFor(container.read(gameProvider).xp));
+      final after = container.read(gameProvider);
+      showCheer(overlay, formFor(after.xp), after.style);
     }
   });
 

@@ -31,7 +31,28 @@ class ProfilePage extends ConsumerWidget {
         Text(l.profileSubtitle, style: const TextStyle(color: athoxMuted)),
         const SizedBox(height: 28),
         Appear(
-          child: CharacterCard(xp: game.xp, idle: idleDays(game, now)),
+          child: CharacterCard(
+            xp: game.xp,
+            idle: idleDays(game, now),
+            look: game.style,
+            footer: Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              alignment: WrapAlignment.center,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: () => context.push('/wardrobe'),
+                  icon: const Icon(CupertinoIcons.wand_stars),
+                  label: const Text('Armario'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => context.push('/week'),
+                  icon: const Icon(CupertinoIcons.share),
+                  label: const Text('Mi semana'),
+                ),
+              ],
+            ),
+          ),
         ),
         const SizedBox(height: 20),
         Appear(child: ProgressCard(game: game)),

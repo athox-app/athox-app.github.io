@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'fx.dart';
 import 'luxe.dart';
 import 'theme.dart';
+import '../features/progress/domain/cosmetics.dart';
 
 /// XP con la que el personaje llega a su mejor forma (nivel 10).
 const _fullXp = 2700;
@@ -27,7 +28,15 @@ const _stages = [
 
 /// El personaje con su estado y lo que falta para la siguiente forma.
 class CharacterCard extends StatelessWidget {
-  const CharacterCard({super.key, required this.xp, this.idle = 0});
+  const CharacterCard({
+    super.key,
+    required this.xp,
+    this.idle = 0,
+    this.look = const Look(),
+    this.footer,
+  });
+  final Look look;
+  final Widget? footer;
   final int xp, idle;
   @override
   Widget build(BuildContext context) {
@@ -40,7 +49,7 @@ class CharacterCard extends StatelessWidget {
     return GlowCard(
       child: Column(
         children: [
-          Character(form: form),
+          Character(form: form, look: look),
           const SizedBox(height: 8),
           Text(
             stage.$2,
@@ -68,6 +77,7 @@ class CharacterCard extends StatelessWidget {
               ),
             ),
           ],
+          if (footer != null) ...[const SizedBox(height: 14), footer!],
         ],
       ),
     );
@@ -76,7 +86,13 @@ class CharacterCard extends StatelessWidget {
 
 /// El personaje respirando. Al cambiar [form] se transforma a la vista.
 class Character extends StatefulWidget {
-  const Character({super.key, required this.form, this.height = 220});
+  const Character({
+    super.key,
+    required this.form,
+    this.height = 220,
+    this.look = const Look(),
+  });
+  final Look look;
   final double form, height;
   @override
   State<Character> createState() => _CharacterState();
@@ -116,7 +132,7 @@ class _CharacterState extends State<Character>
         animation: _breath,
         builder: (_, _) => CustomPaint(
           size: Size(widget.height * 200 / 260, widget.height),
-          painter: CharacterPainter(form, _breath.value),
+          painter: CharacterPainter(form, _breath.value, 0, widget.look),
         ),
       ),
     ),
@@ -126,7 +142,13 @@ class _CharacterState extends State<Character>
 /// Dibujado en un lienzo de 200×260. Todo se interpola con [form]: postura,
 /// color, cara, ropa y aura.
 class CharacterPainter extends CustomPainter {
-  const CharacterPainter(this.form, [this.time = 0, this.joy = 0]);
+  const CharacterPainter(
+    this.form, [
+    this.time = 0,
+    this.joy = 0,
+    this.look = const Look(),
+  ]);
+  final Look look;
   final double form, time;
 
   /// 0 quieto, 1 brazos arriba y sonrisa de celebración.
@@ -233,7 +255,11 @@ class CharacterPainter extends CustomPainter {
     }
 
     // Torso: la espalda curvada se endereza
-    final shirt = _c(0xFF67645C, 0xFF5B16E8);
+    final shirt = Color.lerp(
+      const Color(0xFF67645C),
+      Color(look.of(Slot.outfit).color),
+      form,
+    )!;
     final spine = Offset.lerp(hip, neck, .5)! + Offset(_l(26, 0), _l(-12, 0));
     final waist = _l(15, 17);
     final torso = Path()
@@ -284,7 +310,11 @@ class CharacterPainter extends CustomPainter {
     }
 
     // Brazos: colgando al principio, en jarras al final
-    final skin = _c(0xFFA9A595, 0xFFF0C29B);
+    final skin = Color.lerp(
+      const Color(0xFFA9A595),
+      Color(look.of(Slot.skin).color),
+      .25 + .75 * form,
+    )!;
     for (final (shoulder, hand, side) in [
       (leftShoulder, leftHand, -1.0),
       (rightShoulder, rightHand, 1.0),
@@ -299,16 +329,42 @@ class CharacterPainter extends CustomPainter {
     canvas.save();
     canvas.translate(head.dx, head.dy);
     canvas.rotate(_l(-.42, 0));
+    final hair = Color.lerp(
+      const Color(0xFF4A4238),
+      Color(look.of(Slot.hairColor).color),
+      .3 + .7 * form,
+    )!;
+    final style = look.of(Slot.hair).id;
+    final fill = Paint()..color = hair;
+    // Lo que va por detrás de la cara.
+    if (style == 'long') {
+      canvas.drawRRect(
+        RRect.fromLTRBR(-36, -20, 36, 44, const Radius.circular(26)),
+        fill,
+      );
+    }
+    if (style == 'bun') canvas.drawCircle(const Offset(0, -38), 13, fill);
     canvas.drawCircle(Offset.zero, 30, Paint()..color = skin);
 
-    final hair = _c(0xFF4A4238, 0xFF2A1B3D);
     canvas.drawPath(
       Path()
         ..moveTo(-30, -4)
         ..cubicTo(-32, -44, 32, -44, 30, -4)
         ..quadraticBezierTo(12, _l(-12, -28), -30, -4),
-      Paint()..color = hair,
+      fill,
     );
+    if (style == 'spiky') {
+      for (var i = -2; i <= 2; i++) {
+        final x = i * 11.0;
+        canvas.drawPath(
+          Path()
+            ..moveTo(x - 9, -26)
+            ..lineTo(x + i * 3, -46 + i.abs() * 3)
+            ..lineTo(x + 9, -26),
+          fill,
+        );
+      }
+    }
     // Pelos revueltos
     if (form < .5) {
       final mess = stroke(hair.withValues(alpha: 1 - form * 2), 3);
@@ -364,6 +420,7 @@ class CharacterPainter extends CustomPainter {
         ..quadraticBezierTo(0, lerpDouble(_l(9, 26), 30, joy)!, 10, _l(16, 12)),
       stroke(ink, 2.8),
     );
+    _accessory(canvas, look.of(Slot.accessory).id, stroke);
     // Corona de leyenda
     if (form > .93) {
       canvas.drawPath(
@@ -380,6 +437,8 @@ class CharacterPainter extends CustomPainter {
       );
     }
     canvas.restore();
+
+    _pet(canvas, look.of(Slot.pet).id);
 
     // Nubecita gris encima mientras está mal
     if (form < .2 && joy == 0) {
@@ -407,13 +466,135 @@ class CharacterPainter extends CustomPainter {
     }
   }
 
+  void _accessory(
+    Canvas canvas,
+    String id,
+    Paint Function(Color, double) stroke,
+  ) {
+    const dark = Color(0xFF111118);
+    switch (id) {
+      case 'glasses' || 'shades':
+        for (final x in const [-11.0, 11.0]) {
+          if (id == 'shades') {
+            canvas.drawCircle(Offset(x, 2), 9, Paint()..color = dark);
+          }
+          canvas.drawCircle(Offset(x, 2), 9, stroke(champagne, 2));
+        }
+        canvas.drawLine(
+          const Offset(-2, 0),
+          const Offset(2, 0),
+          stroke(champagne, 2),
+        );
+      case 'cap':
+        final cap = Paint()..color = const Color(0xFFC02247);
+        canvas.drawArc(
+          const Rect.fromLTRB(-31, -36, 31, 6),
+          math.pi,
+          math.pi,
+          true,
+          cap,
+        );
+        canvas.drawLine(
+          const Offset(4, -16),
+          const Offset(44, -13),
+          stroke(cap.color, 7),
+        );
+      case 'phones':
+        canvas.drawArc(
+          const Rect.fromLTRB(-33, -36, 33, 30),
+          math.pi,
+          math.pi,
+          false,
+          stroke(champagne, 5),
+        );
+        for (final x in const [-31.0, 31.0]) {
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(
+              Rect.fromCenter(center: Offset(x, 2), width: 13, height: 24),
+              const Radius.circular(7),
+            ),
+            Paint()..color = dark,
+          );
+        }
+    }
+  }
+
+  /// La mascota acompaña: gris si su dueño está mal, con color si mejora.
+  void _pet(Canvas canvas, String id) {
+    if (id == 'nopet') return;
+    final hop = math.sin(time * math.pi * 4).abs() * _l(1, 7);
+    if (id == 'spirit') {
+      final at = Offset(170, 100 + math.sin(time * math.pi * 2) * 10);
+      canvas.drawCircle(
+        at,
+        20,
+        Paint()
+          ..color = athoxPurple.withValues(alpha: .7)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
+      );
+      canvas.drawPath(
+        Path()
+          ..moveTo(at.dx, at.dy - 13)
+          ..lineTo(at.dx + 10, at.dy)
+          ..lineTo(at.dx, at.dy + 13)
+          ..lineTo(at.dx - 10, at.dy)
+          ..close(),
+        Paint()..color = champagne,
+      );
+      return;
+    }
+    final cat = id == 'cat';
+    final fur = Paint()..color = _c(0xFF6A6863, cat ? 0xFFF2A14A : 0xFFB98256);
+    final at = Offset(170, 226 - hop);
+    canvas.drawOval(
+      Rect.fromCenter(center: at + const Offset(0, 6), width: 30, height: 26),
+      fur,
+    );
+    final head = at + const Offset(-4, -12);
+    canvas.drawCircle(head, 13, fur);
+    for (final side in const [-1.0, 1.0]) {
+      if (cat) {
+        canvas.drawPath(
+          Path()
+            ..moveTo(head.dx + side * 12, head.dy - 5)
+            ..lineTo(head.dx + side * 11, head.dy - 21)
+            ..lineTo(head.dx + side * 2, head.dy - 12)
+            ..close(),
+          fur,
+        );
+      } else {
+        canvas.drawOval(
+          Rect.fromCenter(
+            center: head + Offset(side * 13, 1),
+            width: 9,
+            height: 19,
+          ),
+          Paint()..color = Color.lerp(fur.color, Colors.black, .35)!,
+        );
+      }
+      canvas.drawCircle(
+        head + Offset(side * 4.5, -1),
+        2,
+        Paint()..color = const Color(0xFF1C1410),
+      );
+    }
+    canvas.drawCircle(
+      head + const Offset(0, 5),
+      2.4,
+      Paint()..color = const Color(0xFF1C1410),
+    );
+  }
+
   @override
   bool shouldRepaint(CharacterPainter old) =>
-      old.form != form || old.time != time || old.joy != joy;
+      old.form != form ||
+      old.time != time ||
+      old.joy != joy ||
+      old.look.worn != look.worn;
 }
 
 /// El personaje asoma, salta con los brazos arriba y se va.
-void showCheer(BuildContext context, double form) {
+void showCheer(BuildContext context, double form, [Look look = const Look()]) {
   if (MediaQuery.disableAnimationsOf(context)) return;
   final overlay = Overlay.of(context, rootOverlay: true);
   late final OverlayEntry entry;
@@ -442,6 +623,7 @@ void showCheer(BuildContext context, double form) {
                       form,
                       t,
                       math.sin((t * 1.4).clamp(0, 1) * math.pi).clamp(0, 1),
+                      look,
                     ),
                   ),
                 ),

@@ -6,7 +6,7 @@ import '../../../core/theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/extras.dart';
 
-const _colors = [
+const bossColors = [
   Color(0xFF4FD1C5),
   Color(0xFFFF8A3D),
   Color(0xFFFF4D7D),
@@ -20,7 +20,7 @@ class BossCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final color = boss.beaten ? athoxPurple : _colors[boss.index];
+    final color = boss.beaten ? athoxPurple : bossColors[boss.index];
     // La clave cambia con cada golpe y relanza la sacudida.
     return TweenAnimationBuilder<double>(
       key: ValueKey(boss.damage),
@@ -43,7 +43,7 @@ class BossCard extends StatelessWidget {
                     child: Loop(
                       duration: const Duration(seconds: 3),
                       builder: (_, t) => CustomPaint(
-                        painter: _Monster(t, color, boss.beaten, hit),
+                        painter: MonsterPainter(t, color, boss.beaten, hit),
                       ),
                     ),
                   ),
@@ -95,8 +95,8 @@ class BossCard extends StatelessWidget {
 }
 
 /// Bicho dibujado: flota, parpadea y se queda KO al derrotarlo.
-class _Monster extends CustomPainter {
-  const _Monster(this.t, this.color, this.beaten, this.hit);
+class MonsterPainter extends CustomPainter {
+  const MonsterPainter(this.t, this.color, this.beaten, this.hit);
   final double t, hit;
   final Color color;
   final bool beaten;
@@ -173,6 +173,6 @@ class _Monster extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Monster old) =>
+  bool shouldRepaint(MonsterPainter old) =>
       old.t != t || old.hit != hit || old.beaten != beaten;
 }

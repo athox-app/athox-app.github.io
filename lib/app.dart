@@ -9,6 +9,9 @@ import 'core/labels.dart';
 import 'core/theme.dart';
 import 'features/missions/ui/missions_page.dart';
 import 'features/profile/ui/profile_page.dart';
+import 'features/progress/ui/boss_page.dart';
+import 'features/progress/ui/wardrobe_page.dart';
+import 'features/progress/ui/week_page.dart';
 import 'features/onboarding/ui/onboarding_page.dart';
 import 'features/progress/ui/game_controller.dart';
 import 'features/progress/ui/celebration.dart';
@@ -63,6 +66,9 @@ class _AthoxAppState extends State<AthoxApp> {
         path: '/quiz',
         builder: (context, _) => OnboardingPage(onDone: () => context.go('/')),
       ),
+      GoRoute(path: '/wardrobe', builder: (_, _) => const WardrobePage()),
+      GoRoute(path: '/boss', builder: (_, _) => const BossPage()),
+      GoRoute(path: '/week', builder: (_, _) => const WeekPage()),
       GoRoute(path: '/shop', builder: (_, _) => const ShopPage()),
     ],
   );

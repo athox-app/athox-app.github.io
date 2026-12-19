@@ -7,9 +7,9 @@ import 'core/brand.dart';
 import 'core/intro.dart';
 import 'core/reminders.dart';
 import 'core/theme.dart';
+import 'core/widget_sync.dart';
 import 'features/progress/data/game_repository.dart';
 import 'features/progress/ui/game_controller.dart';
-import 'features/onboarding/domain/profile.dart';
 import 'features/onboarding/ui/onboarding_page.dart';
 import 'l10n/app_localizations.dart';
 
@@ -36,7 +36,10 @@ class _GateState extends ConsumerState<_Gate> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     ref.listenManual(gameProvider, (_, game) {
-      if (game.profile != null) syncReminders(game);
+      if (game.profile != null) {
+        syncReminders(game);
+        syncHomeWidget(game);
+      }
     }, fireImmediately: true);
   }
 
@@ -84,10 +87,7 @@ class _StartupState extends State<Startup> {
     // Validate before entering the app, never overwrite unreadable data.
     final game = repository.load();
     // Pone al día las misiones de quien ya hizo el test.
-    final profile = game.profile;
-    if (profile != null) {
-      await repository.save(game.onboard(profile, missionsFor(profile)));
-    }
+    if (game.profile != null) await repository.save(game.synced());
     return repository;
   }
 

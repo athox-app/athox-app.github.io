@@ -1,7 +1,9 @@
+import 'dart:math';
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../missions/domain/mission.dart';
 import '../../onboarding/domain/profile.dart';
+import '../domain/cosmetics.dart';
 import '../data/game_repository.dart';
 import '../domain/game.dart';
 
@@ -28,9 +30,21 @@ class GameController extends Notifier<GameState> {
   }
 
   Future<void> complete(String id, DateTime now) =>
-      _commit((s) => s.complete(id, now));
-  Future<void> undo(String id, DateTime now) => _commit((s) => s.undo(id, now));
+      _commit((s) => s.complete(id, now).synced());
+  Future<void> undo(String id, DateTime now) =>
+      _commit((s) => s.undo(id, now).synced());
   Future<void> add(Mission mission) => _commit((s) => s.add(mission));
+  Future<void> wear(String id) => _commit((s) => s.wear(id));
+  Future<ChestPrize?> openChest(DateTime now) async {
+    ChestPrize? prize;
+    await _commit((s) {
+      final (next, won) = s.openChest(now, Random());
+      prize = won;
+      return next;
+    });
+    return prize;
+  }
+
   Future<void> setProfile(PlayerProfile profile, List<Mission> plan) =>
       _commit((s) => s.onboard(profile, plan));
   Future<void> redeem(String id) => _commit((s) => s.redeem(id));
