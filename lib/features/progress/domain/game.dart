@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import '../../missions/domain/mission.dart';
+import '../../onboarding/domain/profile.dart';
 
 class LevelProgress {
   const LevelProgress(this.level, this.earned, this.required);
@@ -90,6 +91,7 @@ class GameState {
     List<Completion> completions = const [],
     List<String> frozen = const [],
     this.spent = 0,
+    this.profile,
   }) : missions = List.unmodifiable(missions),
        completions = List.unmodifiable(completions),
        frozen = List.unmodifiable(frozen);
@@ -97,6 +99,7 @@ class GameState {
   /// Días salvados con un comodín: cuentan para la racha, no dan XP.
   final List<String> frozen;
   final int spent;
+  final PlayerProfile? profile;
   static const freezeCost = 50;
 
   /// 1 moneda por cada 5 XP.
@@ -107,12 +110,23 @@ class GameState {
     List<Completion>? completions,
     List<String>? frozen,
     int? spent,
+    PlayerProfile? profile,
   }) => GameState(
     missions: missions ?? this.missions,
     completions: completions ?? this.completions,
     frozen: frozen ?? this.frozen,
     spent: spent ?? this.spent,
+    profile: profile ?? this.profile,
   );
+
+  /// Guarda el test y añade su plan sin repetir misiones que ya existan.
+  GameState onboard(PlayerProfile profile, List<Mission> plan) {
+    final titles = missions.where((m) => !m.archived).map((m) => m.title);
+    final known = titles.toSet();
+    return plan
+        .where((m) => !known.contains(m.title))
+        .fold(_with(profile: profile), (game, m) => game.add(m));
+  }
 
   GameState redeem(String id) {
     final reward = rewardCatalog.where((r) => r.id == id).firstOrNull;
@@ -245,6 +259,7 @@ class GameState {
     'completions': completions.map((c) => c.toJson()).toList(),
     'frozen': frozen,
     'spent': spent,
+    if (profile != null) 'profile': profile!.toJson(),
   };
   factory GameState.fromJson(Map<String, dynamic> json) {
     if (json['version'] != 1) throw const FormatException('Unknown schema');
@@ -258,6 +273,11 @@ class GameState {
       // Claves nuevas: los datos guardados antes no las tienen.
       frozen: ((json['frozen'] ?? const []) as List).cast<String>(),
       spent: (json['spent'] ?? 0) as int,
+      profile: json['profile'] == null
+          ? null
+          : PlayerProfile.fromJson(
+              Map<String, dynamic>.from(json['profile'] as Map),
+            ),
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:athox/features/missions/domain/mission.dart';
+import 'package:athox/features/onboarding/domain/profile.dart';
 import 'package:athox/features/progress/domain/extras.dart';
 import 'package:athox/features/progress/domain/game.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -58,6 +59,31 @@ void main() {
     expect(game.coins, 10);
     expect(game.redeem('social15').coins, 10);
     expect(GameState.fromJson(game.toJson()).coins, 10);
+  });
+
+  test('el test crea un plan a medida y no repite misiones', () {
+    const profile = PlayerProfile(
+      name: 'Ana',
+      areas: [LifeStat.mind, LifeStat.health],
+      interests: ['study', 'gym'],
+      minutes: 15,
+    );
+    final plan = planFor(profile);
+    expect(plan.length, lessThanOrEqualTo(3));
+    expect(plan.map((i) => i.id), containsAll(['study', 'gym']));
+    final missions = [
+      for (final i in plan)
+        Mission(
+          id: i.id,
+          title: i.mission,
+          stat: i.stat,
+          cadence: i.cadence,
+          difficulty: i.difficulty,
+        ),
+    ];
+    final game = GameState().onboard(profile, missions);
+    expect(game.onboard(profile, missions).missions.length, plan.length);
+    expect(GameState.fromJson(game.toJson()).profile!.name, 'Ana');
   });
 
   test('el jefe solo recibe daño de la semana y recuerda los derrotados', () {

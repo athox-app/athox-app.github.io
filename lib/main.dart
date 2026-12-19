@@ -8,6 +8,7 @@ import 'core/intro.dart';
 import 'core/theme.dart';
 import 'features/progress/data/game_repository.dart';
 import 'features/progress/ui/game_controller.dart';
+import 'features/onboarding/ui/onboarding_page.dart';
 import 'l10n/app_localizations.dart';
 
 void main() {
@@ -19,6 +20,23 @@ void main() {
     ),
   );
   runApp(const Startup());
+}
+
+class _Gate extends ConsumerWidget {
+  const _Gate();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ready = ref.watch(gameProvider.select((g) => g.profile != null));
+    if (ready) return const AthoxApp();
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: athoxTheme(),
+      locale: const Locale('es'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: const OnboardingPage(),
+    );
+  }
 }
 
 class Startup extends StatefulWidget {
@@ -54,7 +72,7 @@ class _StartupState extends State<Startup> {
       if (snapshot.hasData) {
         return ProviderScope(
           overrides: [repositoryProvider.overrideWithValue(snapshot.data!)],
-          child: const AthoxApp(),
+          child: const _Gate(),
         );
       }
       return MaterialApp(

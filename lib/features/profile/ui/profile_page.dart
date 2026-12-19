@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../core/fx.dart';
 import '../../../core/labels.dart';
 import '../../../core/theme.dart';
@@ -32,6 +33,12 @@ class ProfilePage extends ConsumerWidget {
         Appear(order: 2, child: ClassCard(game: game)),
         const SizedBox(height: 28),
         StreakCalendar(game: game, now: now),
+        const SizedBox(height: 20),
+        OutlinedButton.icon(
+          onPressed: () => context.push('/quiz'),
+          icon: const Icon(CupertinoIcons.wand_stars),
+          label: const Text('Repetir mi test'),
+        ),
         const SizedBox(height: 24),
         _Metric(label: l.totalXp, value: '${game.xp}'),
         _Metric(

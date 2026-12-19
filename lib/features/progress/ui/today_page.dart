@@ -49,7 +49,9 @@ class TodayPage extends ConsumerWidget {
       const SizedBox(height: 8),
       item(
         Text(
-          l.yourNextLevel,
+          (game.profile?.name ?? '').isEmpty
+              ? l.yourNextLevel
+              : 'Hola, ${game.profile!.name}.\nA por tu siguiente nivel.',
           style: text.headlineLarge?.copyWith(
             fontWeight: FontWeight.w200,
             height: 1.15,
