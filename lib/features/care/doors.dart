@@ -61,7 +61,7 @@ const doors = {
     (
       '/support',
       'Lo estoy pasando mal',
-      'Ayuda y teléfonos gratis',
+      'Consejos y teléfonos gratis',
       CupertinoIcons.heart_fill,
     ),
   ]),

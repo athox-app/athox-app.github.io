@@ -1,11 +1,7 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../../core/luxe.dart';
 import '../../core/page.dart';
 import '../../core/theme.dart';
-import '../../core/toast.dart';
 
 /// Teléfonos gratuitos en España.
 const helplines = [
@@ -63,19 +59,6 @@ const _topics = [
 class SupportPage extends StatelessWidget {
   const SupportPage({super.key});
 
-  Future<void> _call(BuildContext context, String number) async {
-    final overlay = Overlay.of(context, rootOverlay: true);
-    HapticFeedback.mediumImpact();
-    var opened = false;
-    try {
-      opened = await launchUrl(Uri(scheme: 'tel', path: number));
-    } catch (_) {}
-    if (!opened) {
-      await Clipboard.setData(ClipboardData(text: number));
-      showToast(overlay, 'Número copiado', body: number);
-    }
-  }
-
   @override
   Widget build(BuildContext context) => AthoxPage(
     eyebrow: 'No tienes que pasarlo solo',
@@ -91,10 +74,18 @@ class SupportPage extends StatelessWidget {
         Card(
           margin: const EdgeInsets.only(bottom: 10),
           child: ListTile(
-            onTap: () => _call(context, number),
-            title: Text('$name · $number'),
-            subtitle: Text(help),
-            trailing: const Icon(CupertinoIcons.phone_fill, color: champagne),
+            title: Text(name),
+            isThreeLine: true,
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SelectableText(
+                  number,
+                  style: const TextStyle(color: champagne, fontSize: 22),
+                ),
+                Text(help),
+              ],
+            ),
           ),
         ),
       const SizedBox(height: 20),
