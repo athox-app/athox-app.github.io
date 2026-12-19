@@ -206,7 +206,7 @@ class _SupportQuizState extends State<SupportQuiz> {
       ('¿Has pensado en hacerte daño o en no querer vivir?', dangerOptions),
     ];
     final done = step == 6;
-    return AthoxPage(
+    final page = AthoxPage(
       eyebrow: done ? 'Tu plan' : 'Pregunta ${step + 1} de 6',
       title: done ? topic!.title : questions[step].$1,
       children: [
@@ -233,6 +233,13 @@ class _SupportQuizState extends State<SupportQuiz> {
         ] else
           ..._plan(topic!),
       ],
+    );
+    return PopScope(
+      canPop: step == 0 || done,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped) setState(_answers.removeLast);
+      },
+      child: page,
     );
   }
 

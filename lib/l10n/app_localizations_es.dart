@@ -280,7 +280,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get privacyBody =>
-      'Tus datos se guardan en este dispositivo. Sin anuncios ni seguimiento. La cuenta es opcional: si inicias sesión, se guarda en internet una copia de tu correo, tu nombre y tu progreso, y tus amigos ven tu nombre, personaje y XP semanal. Los diarios, la carta, el sueño, la comida, el agua y los exámenes nunca salen del móvil. Puedes borrar tu cuenta cuando quieras.';
+      'Tus datos se guardan en este dispositivo. Sin anuncios ni seguimiento. La cuenta es opcional: si inicias sesión, se guarda en internet una copia de tu correo, tu nombre y tu progreso, y tus amigos ven tu nombre, personaje y XP semanal. Los diarios, la carta, el sueño, la comida, el agua, los exámenes, las alergias, las metas y las revisiones nunca salen del móvil. Puedes borrar tu cuenta cuando quieras.';
 
   @override
   String get rulesTitle => 'Cómo funciona el progreso';

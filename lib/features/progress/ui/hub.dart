@@ -76,7 +76,8 @@ class DayCard extends ConsumerWidget {
   const DayCard({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final plan = dayPlan(ref.watch(gameProvider), DateTime.now());
+    final now = ref.watch(clockProvider).asData?.value ?? DateTime.now();
+    final plan = dayPlan(ref.watch(gameProvider), now);
     final done = plan.where((t) => t.done).length;
     return Pressable(
       child: GestureDetector(

@@ -35,7 +35,7 @@ class MonthRecap {
         ? null
         : m.entries.reduce((a, b) => b.value > a.value ? b : a).key;
     return MonthRecap(
-      missions: done.length,
+      missions: done.where((c) => !c.missionId.contains(':')).length,
       xp: done.fold(0, (a, c) => a + c.xp),
       activeDays: days.length,
       bestRun: Streak.fromDays(days, DateTime.utc(9999)).best,

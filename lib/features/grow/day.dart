@@ -33,7 +33,7 @@ List<DayTask> dayPlan(GameState game, DateTime now) {
       game.careOf(now, 'sleep') == 'mal' || (mood != null && mood <= 2);
   final odd = civilDay(now).day.isOdd;
   final body = soft
-      ? ('Bebe agua y sal a andar diez minutos', '/water', 'water')
+      ? ('Día suave: llega a tus 8 vasos de agua', '/water', 'water')
       : odd
       ? ('Un entreno corto', '/workouts', 'workout')
       : ('Come bien: tres hábitos', '/food', 'food');

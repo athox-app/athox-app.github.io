@@ -24,7 +24,11 @@ Future<void> syncHomeWidget(GameState game) async {
     await HomeWidget.saveWidgetData<String>('stage', stageFor(form).$2);
     await HomeWidget.saveWidgetData<String>(
       'left',
-      left == 0 ? 'Todo hecho ◆' : 'Te quedan $left misiones',
+      left == 0
+          ? 'Todo hecho ◆'
+          : left == 1
+          ? 'Te queda 1 misión'
+          : 'Te quedan $left misiones',
     );
     await HomeWidget.saveWidgetData<String>('day', dayKey(now));
     await HomeWidget.updateWidget(androidName: 'AthoxWidget');

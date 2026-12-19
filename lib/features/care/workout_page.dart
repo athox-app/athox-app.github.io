@@ -127,6 +127,19 @@ class WorkoutPlayer extends ConsumerStatefulWidget {
 
 class _WorkoutPlayerState extends ConsumerState<WorkoutPlayer> {
   Timer? _timer;
+  // Si sales de la app, el entreno se pausa: no suma solo.
+  late final _life = AppLifecycleListener(
+    onHide: () {
+      if (_running) _toggle();
+    },
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _life;
+  }
+
   int _step = 0, _left = 5;
   bool _resting = true, _done = false;
 
@@ -185,8 +198,9 @@ class _WorkoutPlayerState extends ConsumerState<WorkoutPlayer> {
 
   @override
   void dispose() {
-    _timer?.cancel();
     if (_running) keepAwake(false);
+    _timer?.cancel();
+    _life.dispose();
     super.dispose();
   }
 

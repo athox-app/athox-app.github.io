@@ -103,6 +103,7 @@ List<Reminder> remindersFor(GameState game, DateTime now) {
 final _plugin = FlutterLocalNotificationsPlugin();
 Future<bool>? _ready;
 Future<void> _queue = Future.value();
+String? _scheduled;
 
 /// El personaje en PNG para ponerlo en el aviso.
 Future<Uint8List> _portrait(double form, Look look) async {
@@ -138,8 +139,15 @@ Future<bool> _init() async {
 Future<void> syncReminders(GameState game) => _queue = _queue.then((_) async {
   try {
     await (_ready ??= _init());
+    final reminders = remindersFor(game, DateTime.now());
+    final plan = [
+      game.style.worn,
+      for (final r in reminders) [r.at, r.title, r.body, r.form],
+    ].toString();
+    if (plan == _scheduled) return;
+    _scheduled = null;
     await _plugin.cancelAll();
-    for (final (i, r) in remindersFor(game, DateTime.now()).indexed) {
+    for (final (i, r) in reminders.indexed) {
       final portrait = await _portrait(r.form, game.style);
       await _plugin.zonedSchedule(
         id: i,
@@ -164,6 +172,7 @@ Future<void> syncReminders(GameState game) => _queue = _queue.then((_) async {
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       );
     }
+    _scheduled = plan;
   } catch (e) {
     _ready = null;
     debugPrint('Sin recordatorios: $e');

@@ -122,7 +122,10 @@ class _WeekPageState extends ConsumerState<WeekPage> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
-                            figure('${done.length}', 'misiones'),
+                            figure(
+                              '${done.where((c) => !c.missionId.contains(':')).length}',
+                              'misiones',
+                            ),
                             figure('${done.fold(0, (a, c) => a + c.xp)}', 'XP'),
                             figure('${game.streak(now).current}', 'racha'),
                           ],

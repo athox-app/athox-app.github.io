@@ -97,7 +97,7 @@ class EvolutionPage extends ConsumerWidget {
                 const SizedBox(height: 20),
                 Row(
                   children: [
-                    figure('${game.completions.length}', 'misiones'),
+                    figure('${game.missionDone.length}', 'misiones'),
                     figure('${game.xp}', 'XP'),
                     figure('${game.level.level}', 'nivel'),
                   ],

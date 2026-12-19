@@ -484,6 +484,10 @@ class GameState {
       : this;
   final List<Mission> missions;
   final List<Completion> completions;
+
+  /// Solo misiones de verdad, sin foco ni cuidados.
+  Iterable<Completion> get missionDone =>
+      completions.where((c) => !c.missionId.contains(':'));
   int get xp => completions.fold(0, (total, c) => total + c.xp);
   LevelProgress get level => LevelProgress.fromXp(xp);
   int statXp(LifeStat stat) => completions
@@ -503,7 +507,7 @@ class GameState {
   );
   Set<BadgeId> get badges => {
     if (completions.isNotEmpty) BadgeId.first,
-    if (completions.length >= 10) BadgeId.ten,
+    if (missionDone.length >= 10) BadgeId.ten,
     if (Streak.fromDays(
           completions.map((c) => c.day),
           DateTime.utc(9999),
@@ -512,8 +516,8 @@ class GameState {
       BadgeId.consistent,
     if (LifeStat.values.every((s) => statXp(s) > 0)) BadgeId.explorer,
     if (level.level >= 5) BadgeId.levelFive,
-    if (completions.length >= 50) BadgeId.fifty,
-    if (completions.length >= 100) BadgeId.hundred,
+    if (missionDone.length >= 50) BadgeId.fifty,
+    if (missionDone.length >= 100) BadgeId.hundred,
     if (Streak.fromDays([
           ...completions.map((c) => c.day),
           ...frozen,
