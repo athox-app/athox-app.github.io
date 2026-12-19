@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import '../l10n/app_localizations.dart';
 import '../features/missions/domain/mission.dart';
+import '../features/progress/domain/extras.dart';
 import '../features/progress/domain/game.dart';
 
 extension AppLabels on AppLocalizations {
@@ -10,6 +11,34 @@ extension AppLabels on AppLocalizations {
     LifeStat.social => social,
     LifeStat.money => money,
     LifeStat.creativity => creativity,
+  };
+  String levelTitle(int i) => [
+    titleNovice,
+    titleApprentice,
+    titleExplorer,
+    titleAdventurer,
+    titleVeteran,
+    titleMaster,
+    titleLegend,
+  ][i];
+  String bossName(int i) => [bossSloth, bossDelay, bossScroll, bossExcuses][i];
+  String className(LifeClass? c) => switch (c) {
+    LifeClass.athlete => classAthlete,
+    LifeClass.monk => classMonk,
+    LifeClass.bard => classBard,
+    LifeClass.merchant => classMerchant,
+    LifeClass.artisan => classArtisan,
+    LifeClass.polymath => classPolymath,
+    null => classNone,
+  };
+  String classBody(LifeClass? c) => switch (c) {
+    LifeClass.athlete => classAthleteBody,
+    LifeClass.monk => classMonkBody,
+    LifeClass.bard => classBardBody,
+    LifeClass.merchant => classMerchantBody,
+    LifeClass.artisan => classArtisanBody,
+    LifeClass.polymath => classPolymathBody,
+    null => classNoneBody,
   };
   String cadence(Cadence c) => switch (c) {
     Cadence.daily => daily,

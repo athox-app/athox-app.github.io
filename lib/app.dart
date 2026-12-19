@@ -7,6 +7,7 @@ import 'core/brand.dart';
 import 'core/theme.dart';
 import 'features/missions/ui/mission_editor.dart';
 import 'features/missions/ui/missions_page.dart';
+import 'features/missions/ui/suggestions_page.dart';
 import 'features/profile/ui/profile_page.dart';
 import 'features/progress/ui/game_controller.dart';
 import 'features/progress/ui/celebration.dart';
@@ -31,6 +32,7 @@ class _AthoxAppState extends State<AthoxApp> {
           GoRoute(path: '/profile', builder: (_, _) => const ProfilePage()),
         ],
       ),
+      GoRoute(path: '/suggest', builder: (_, _) => const SuggestionsPage()),
       GoRoute(path: '/new', builder: (_, _) => const MissionEditor()),
     ],
   );

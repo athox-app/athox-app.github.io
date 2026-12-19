@@ -1,0 +1,46 @@
+import 'package:athox/features/missions/domain/mission.dart';
+import 'package:athox/features/progress/domain/extras.dart';
+import 'package:athox/features/progress/domain/game.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Completion done(String day, int xp, LifeStat stat) =>
+    Completion(missionId: 'm', period: day, day: day, xp: xp, stat: stat);
+
+void main() {
+  test('títulos de nivel', () {
+    expect([1, 3, 5, 12, 40].map(titleIndex), [0, 2, 3, 5, 6]);
+  });
+
+  test('clase según el área dominante o el equilibrio', () {
+    expect(classFor(GameState()), isNull);
+    expect(
+      classFor(GameState(completions: [done('2026-12-14', 50, LifeStat.mind)])),
+      LifeClass.monk,
+    );
+    expect(
+      classFor(
+        GameState(
+          completions: [
+            for (final s in LifeStat.values) done('2026-12-14', 50, s),
+          ],
+        ),
+      ),
+      LifeClass.polymath,
+    );
+  });
+
+  test('el jefe solo recibe daño de la semana y recuerda los derrotados', () {
+    final game = GameState(
+      completions: [
+        done('2026-12-08', 300, LifeStat.health), // semana anterior
+        done('2026-12-14', 100, LifeStat.health), // lunes actual
+      ],
+    );
+    final boss = WeeklyBoss.of(game, DateTime(2026, 12, 19));
+    expect(boss.damage, 100);
+    expect(boss.remaining, 200);
+    expect(boss.defeated, 1);
+    expect(boss.daysLeft, 2);
+    expect(boss.beaten, isFalse);
+  });
+}

@@ -27,6 +27,8 @@ class GameController extends Notifier<GameState> {
   }
 
   Future<void> add(Mission mission) => _commit((s) => s.add(mission));
+  Future<void> addAll(List<Mission> missions) =>
+      _commit((s) => missions.fold(s, (game, m) => game.add(m)));
   Future<void> complete(String id, DateTime now) =>
       _commit((s) => s.complete(id, now));
   Future<void> archive(String id) => _commit((s) => s.archive(id));

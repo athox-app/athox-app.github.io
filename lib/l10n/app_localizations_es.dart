@@ -308,4 +308,126 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get close => 'Cerrar';
+
+  @override
+  String get titleNovice => 'Novato';
+
+  @override
+  String get titleApprentice => 'Aprendiz';
+
+  @override
+  String get titleExplorer => 'Explorador';
+
+  @override
+  String get titleAdventurer => 'Aventurero';
+
+  @override
+  String get titleVeteran => 'Veterano';
+
+  @override
+  String get titleMaster => 'Maestro';
+
+  @override
+  String get titleLegend => 'Leyenda';
+
+  @override
+  String get weeklyBoss => 'Jefe de la semana';
+
+  @override
+  String get bossSloth => 'La Pereza';
+
+  @override
+  String get bossDelay => 'El Aplazador';
+
+  @override
+  String get bossScroll => 'El Scroll Infinito';
+
+  @override
+  String get bossExcuses => 'El Señor de las Excusas';
+
+  @override
+  String bossHp(int hp, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days días',
+      one: 'último día',
+    );
+    return 'Le quedan $hp de vida · $_temp0';
+  }
+
+  @override
+  String get bossBeaten => '¡Derrotado! El lunes llega otro.';
+
+  @override
+  String bossCount(int value) {
+    return 'Jefes derrotados: $value';
+  }
+
+  @override
+  String get yourClass => 'Tu clase';
+
+  @override
+  String get classNone => 'Sin clase todavía';
+
+  @override
+  String get classNoneBody => 'Completa misiones y tu clase aparecerá.';
+
+  @override
+  String get classAthlete => 'Atleta';
+
+  @override
+  String get classAthleteBody => 'Tu cuerpo es tu motor.';
+
+  @override
+  String get classMonk => 'Monje';
+
+  @override
+  String get classMonkBody => 'Mente afilada y foco.';
+
+  @override
+  String get classBard => 'Bardo';
+
+  @override
+  String get classBardBody => 'Las personas son tu fuerza.';
+
+  @override
+  String get classMerchant => 'Mercader';
+
+  @override
+  String get classMerchantBody => 'Construyes tu futuro.';
+
+  @override
+  String get classArtisan => 'Artífice';
+
+  @override
+  String get classArtisanBody => 'Creas lo que antes no existía.';
+
+  @override
+  String get classPolymath => 'Polímata';
+
+  @override
+  String get classPolymathBody => 'Equilibrado en todo. Rara vez se ve.';
+
+  @override
+  String get suggestButton => 'Elegir misiones sugeridas';
+
+  @override
+  String get suggestTitle => '¿Qué quieres mejorar?';
+
+  @override
+  String get suggestBody =>
+      'Elige tus áreas y quédate con las misiones que te encajen.';
+
+  @override
+  String suggestAdd(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Añadir $count misiones',
+      one: 'Añadir 1 misión',
+      zero: 'Elige un área',
+    );
+    return '$_temp0';
+  }
 }

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../../core/brand.dart';
+import '../../../core/labels.dart';
 import '../../../core/theme.dart';
 import '../../../l10n/app_localizations.dart';
+import '../domain/extras.dart';
 import '../domain/game.dart';
 
 class ProgressCard extends StatelessWidget {
@@ -40,7 +42,11 @@ class ProgressCard extends StatelessWidget {
               const AthoxLogo(wordmark: false, size: 48),
             ],
           ),
-          const SizedBox(height: 24),
+          Text(
+            l.levelTitle(titleIndex(level.level)),
+            style: const TextStyle(color: athoxMuted, letterSpacing: 1.5),
+          ),
+          const SizedBox(height: 20),
           Semantics(
             label: l.xpProgress(level.earned, level.required),
             child: TweenAnimationBuilder<double>(

@@ -6,6 +6,8 @@ import 'package:intl/intl.dart';
 import '../../../core/theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../missions/ui/mission_tile.dart';
+import '../domain/extras.dart';
+import 'boss_card.dart';
 import 'game_controller.dart';
 import 'progress_card.dart';
 
@@ -39,6 +41,10 @@ class TodayPage extends ConsumerWidget {
             Text(l.streakDays(game.streak(now).current)),
           ],
         ),
+        if (active.isNotEmpty) ...[
+          const SizedBox(height: 20),
+          BossCard(boss: WeeklyBoss.of(game, now)),
+        ],
         const SizedBox(height: 28),
         Row(
           children: [
@@ -65,6 +71,12 @@ class TodayPage extends ConsumerWidget {
           Text(l.emptyBody, style: const TextStyle(color: athoxMuted)),
           const SizedBox(height: 24),
           FilledButton.icon(
+            onPressed: () => context.push('/suggest'),
+            icon: const Icon(CupertinoIcons.sparkles),
+            label: Text(l.suggestButton),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
             onPressed: () => context.push('/new'),
             icon: const Icon(CupertinoIcons.plus),
             label: Text(l.createFirst),

@@ -627,6 +627,210 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cerrar'**
   String get close;
+
+  /// No description provided for @titleNovice.
+  ///
+  /// In es, this message translates to:
+  /// **'Novato'**
+  String get titleNovice;
+
+  /// No description provided for @titleApprentice.
+  ///
+  /// In es, this message translates to:
+  /// **'Aprendiz'**
+  String get titleApprentice;
+
+  /// No description provided for @titleExplorer.
+  ///
+  /// In es, this message translates to:
+  /// **'Explorador'**
+  String get titleExplorer;
+
+  /// No description provided for @titleAdventurer.
+  ///
+  /// In es, this message translates to:
+  /// **'Aventurero'**
+  String get titleAdventurer;
+
+  /// No description provided for @titleVeteran.
+  ///
+  /// In es, this message translates to:
+  /// **'Veterano'**
+  String get titleVeteran;
+
+  /// No description provided for @titleMaster.
+  ///
+  /// In es, this message translates to:
+  /// **'Maestro'**
+  String get titleMaster;
+
+  /// No description provided for @titleLegend.
+  ///
+  /// In es, this message translates to:
+  /// **'Leyenda'**
+  String get titleLegend;
+
+  /// No description provided for @weeklyBoss.
+  ///
+  /// In es, this message translates to:
+  /// **'Jefe de la semana'**
+  String get weeklyBoss;
+
+  /// No description provided for @bossSloth.
+  ///
+  /// In es, this message translates to:
+  /// **'La Pereza'**
+  String get bossSloth;
+
+  /// No description provided for @bossDelay.
+  ///
+  /// In es, this message translates to:
+  /// **'El Aplazador'**
+  String get bossDelay;
+
+  /// No description provided for @bossScroll.
+  ///
+  /// In es, this message translates to:
+  /// **'El Scroll Infinito'**
+  String get bossScroll;
+
+  /// No description provided for @bossExcuses.
+  ///
+  /// In es, this message translates to:
+  /// **'El Señor de las Excusas'**
+  String get bossExcuses;
+
+  /// No description provided for @bossHp.
+  ///
+  /// In es, this message translates to:
+  /// **'Le quedan {hp} de vida · {days, plural, =1{último día} other{{days} días}}'**
+  String bossHp(int hp, int days);
+
+  /// No description provided for @bossBeaten.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Derrotado! El lunes llega otro.'**
+  String get bossBeaten;
+
+  /// No description provided for @bossCount.
+  ///
+  /// In es, this message translates to:
+  /// **'Jefes derrotados: {value}'**
+  String bossCount(int value);
+
+  /// No description provided for @yourClass.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu clase'**
+  String get yourClass;
+
+  /// No description provided for @classNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin clase todavía'**
+  String get classNone;
+
+  /// No description provided for @classNoneBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Completa misiones y tu clase aparecerá.'**
+  String get classNoneBody;
+
+  /// No description provided for @classAthlete.
+  ///
+  /// In es, this message translates to:
+  /// **'Atleta'**
+  String get classAthlete;
+
+  /// No description provided for @classAthleteBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuerpo es tu motor.'**
+  String get classAthleteBody;
+
+  /// No description provided for @classMonk.
+  ///
+  /// In es, this message translates to:
+  /// **'Monje'**
+  String get classMonk;
+
+  /// No description provided for @classMonkBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Mente afilada y foco.'**
+  String get classMonkBody;
+
+  /// No description provided for @classBard.
+  ///
+  /// In es, this message translates to:
+  /// **'Bardo'**
+  String get classBard;
+
+  /// No description provided for @classBardBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Las personas son tu fuerza.'**
+  String get classBardBody;
+
+  /// No description provided for @classMerchant.
+  ///
+  /// In es, this message translates to:
+  /// **'Mercader'**
+  String get classMerchant;
+
+  /// No description provided for @classMerchantBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Construyes tu futuro.'**
+  String get classMerchantBody;
+
+  /// No description provided for @classArtisan.
+  ///
+  /// In es, this message translates to:
+  /// **'Artífice'**
+  String get classArtisan;
+
+  /// No description provided for @classArtisanBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Creas lo que antes no existía.'**
+  String get classArtisanBody;
+
+  /// No description provided for @classPolymath.
+  ///
+  /// In es, this message translates to:
+  /// **'Polímata'**
+  String get classPolymath;
+
+  /// No description provided for @classPolymathBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Equilibrado en todo. Rara vez se ve.'**
+  String get classPolymathBody;
+
+  /// No description provided for @suggestButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir misiones sugeridas'**
+  String get suggestButton;
+
+  /// No description provided for @suggestTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué quieres mejorar?'**
+  String get suggestTitle;
+
+  /// No description provided for @suggestBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige tus áreas y quédate con las misiones que te encajen.'**
+  String get suggestBody;
+
+  /// No description provided for @suggestAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Elige un área} =1{Añadir 1 misión} other{Añadir {count} misiones}}'**
+  String suggestAdd(int count);
 }
 
 class _AppLocalizationsDelegate

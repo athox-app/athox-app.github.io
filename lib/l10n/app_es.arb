@@ -7,17 +7,56 @@
   "yourNextLevel": "Tu siguiente nivel empieza hoy.",
   "todaySubtitle": "Pequeñas acciones. Progreso real.",
   "level": "Nivel {value}",
-  "@level": {"placeholders": {"value": {"type": "int"}}},
+  "@level": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
   "xpProgress": "{earned} / {required} XP",
-  "@xpProgress": {"placeholders": {"earned": {"type": "int"}, "required": {"type": "int"}}},
+  "@xpProgress": {
+    "placeholders": {
+      "earned": {
+        "type": "int"
+      },
+      "required": {
+        "type": "int"
+      }
+    }
+  },
   "xpRemaining": "{value} XP para el siguiente nivel",
-  "@xpRemaining": {"placeholders": {"value": {"type": "int"}}},
+  "@xpRemaining": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
   "xpAmount": "{value} XP",
-  "@xpAmount": {"placeholders": {"value": {"type": "int"}}},
+  "@xpAmount": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
   "streakDays": "{value, plural, =0{Sin racha todavía} =1{1 día de racha} other{{value} días de racha}}",
-  "@streakDays": {"placeholders": {"value": {"type": "int"}}},
+  "@streakDays": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
   "streakPeriods": "Racha: {value}",
-  "@streakPeriods": {"placeholders": {"value": {"type": "int"}}},
+  "@streakPeriods": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
   "dailyMissions": "Tu próxima misión",
   "viewAll": "Ver todas",
   "newMission": "Nueva misión",
@@ -59,7 +98,13 @@
   "editorSubtitle": "Hazla concreta, alcanzable y tuya.",
   "saveError": "No se ha podido guardar. Inténtalo de nuevo; tu progreso no ha cambiado.",
   "reward": "+{value} XP. Un paso más.",
-  "@reward": {"placeholders": {"value": {"type": "int"}}},
+  "@reward": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
   "newBadge": "Nuevo logro desbloqueado",
   "levelUp": "¡Has subido de nivel!",
   "levelUpBody": "Lo que haces cada día cuenta.",
@@ -72,10 +117,25 @@
   "lifeStats": "Tus áreas de vida",
   "statsHelp": "Cada misión suma sus XP al área que has elegido. Cada 100 XP alcanzas un nuevo rango en esa área.",
   "rank": "Rango {value}",
-  "@rank": {"placeholders": {"value": {"type": "int"}}},
+  "@rank": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
   "achievements": "Logros",
   "badgeCount": "{earned} de {total} desbloqueados",
-  "@badgeCount": {"placeholders": {"earned": {"type": "int"}, "total": {"type": "int"}}},
+  "@badgeCount": {
+    "placeholders": {
+      "earned": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "badgeFirst": "El primer paso",
   "badgeFirstBody": "Completa tu primera misión.",
   "badgeTen": "En movimiento",
@@ -97,5 +157,63 @@
   "retry": "Volver a intentar",
   "clockError": "Revisa la fecha del dispositivo para continuar.",
   "offline": "Solo en tu dispositivo",
-  "close": "Cerrar"
+  "close": "Cerrar",
+  "titleNovice": "Novato",
+  "titleApprentice": "Aprendiz",
+  "titleExplorer": "Explorador",
+  "titleAdventurer": "Aventurero",
+  "titleVeteran": "Veterano",
+  "titleMaster": "Maestro",
+  "titleLegend": "Leyenda",
+  "weeklyBoss": "Jefe de la semana",
+  "bossSloth": "La Pereza",
+  "bossDelay": "El Aplazador",
+  "bossScroll": "El Scroll Infinito",
+  "bossExcuses": "El Señor de las Excusas",
+  "bossHp": "Le quedan {hp} de vida · {days, plural, =1{último día} other{{days} días}}",
+  "@bossHp": {
+    "placeholders": {
+      "hp": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "bossBeaten": "¡Derrotado! El lunes llega otro.",
+  "bossCount": "Jefes derrotados: {value}",
+  "@bossCount": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "yourClass": "Tu clase",
+  "classNone": "Sin clase todavía",
+  "classNoneBody": "Completa misiones y tu clase aparecerá.",
+  "classAthlete": "Atleta",
+  "classAthleteBody": "Tu cuerpo es tu motor.",
+  "classMonk": "Monje",
+  "classMonkBody": "Mente afilada y foco.",
+  "classBard": "Bardo",
+  "classBardBody": "Las personas son tu fuerza.",
+  "classMerchant": "Mercader",
+  "classMerchantBody": "Construyes tu futuro.",
+  "classArtisan": "Artífice",
+  "classArtisanBody": "Creas lo que antes no existía.",
+  "classPolymath": "Polímata",
+  "classPolymathBody": "Equilibrado en todo. Rara vez se ve.",
+  "suggestButton": "Elegir misiones sugeridas",
+  "suggestTitle": "¿Qué quieres mejorar?",
+  "suggestBody": "Elige tus áreas y quédate con las misiones que te encajen.",
+  "suggestAdd": "{count, plural, =0{Elige un área} =1{Añadir 1 misión} other{Añadir {count} misiones}}",
+  "@suggestAdd": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
