@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/fx.dart';
 import '../../../core/labels.dart';
+import '../../../core/luxe.dart';
 import '../../../core/theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../progress/ui/game_controller.dart';
@@ -96,128 +97,115 @@ class _MissionTileState extends ConsumerState<MissionTile> {
     final done = game.isDone(m, widget.now);
     final streak = game.missionStreak(m, widget.now).current;
     final color = statColor(m.stat);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: Pressable(
-        child: GlowCard(
-          accent: done ? athoxPurple : color,
-          glow: done,
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 450),
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(done ? 24 : 15),
-                      color: done ? athoxPurple : color.withValues(alpha: .18),
-                    ),
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 600),
-                      switchInCurve: Curves.elasticOut,
-                      transitionBuilder: (child, a) =>
-                          ScaleTransition(scale: a, child: child),
-                      child: Icon(
-                        done ? CupertinoIcons.checkmark_alt : statIcon(m.stat),
-                        key: ValueKey(done),
-                        color: done ? Colors.white : color,
-                        size: done ? 30 : 24,
-                      ),
+    return Container(
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: hairline)),
+      ),
+      padding: const EdgeInsets.symmetric(vertical: 18),
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 450),
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: done ? athoxPurple : Colors.transparent,
+                    border: Border.all(
+                      color: done ? champagne : color.withValues(alpha: .7),
                     ),
                   ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          m.title,
-                          style: text.titleMedium?.copyWith(
-                            color: done ? athoxMuted : Colors.white,
-                            decoration: done
-                                ? TextDecoration.lineThrough
-                                : null,
-                          ),
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 600),
+                    switchInCurve: Curves.elasticOut,
+                    transitionBuilder: (child, a) =>
+                        ScaleTransition(scale: a, child: child),
+                    child: Icon(
+                      done ? CupertinoIcons.checkmark_alt : statIcon(m.stat),
+                      key: ValueKey(done),
+                      color: done ? Colors.white : color,
+                      size: done ? 30 : 24,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        m.title,
+                        style: text.titleMedium?.copyWith(
+                          color: done ? athoxMuted : Colors.white,
+                          decoration: done ? TextDecoration.lineThrough : null,
                         ),
-                        const SizedBox(height: 2),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${l.stat(m.stat)} · ${l.cadence(m.cadence)}',
+                        style: text.bodySmall,
+                      ),
+                      if (streak > 1 && m.cadence != Cadence.once)
                         Text(
-                          '${l.stat(m.stat)} · ${l.cadence(m.cadence)}',
+                          '🔥 ${l.streakPeriods(streak)}',
                           style: text.bodySmall,
                         ),
-                        if (streak > 1 && m.cadence != Cadence.once)
-                          Text(
-                            '🔥 ${l.streakPeriods(streak)}',
-                            style: text.bodySmall,
-                          ),
-                      ],
-                    ),
-                  ),
-                  PopupMenuButton<String>(
-                    tooltip: l.archive,
-                    enabled: !_busy,
-                    icon: const Icon(CupertinoIcons.ellipsis, size: 20),
-                    itemBuilder: (_) => [
-                      PopupMenuItem(value: 'archive', child: Text(l.archive)),
                     ],
-                    onSelected: (_) => _archive(),
                   ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 16,
-                runSpacing: 10,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0x1AFFFFFF),
-                      borderRadius: BorderRadius.circular(99),
-                    ),
-                    child: Text(
-                      '+${l.xpAmount(m.difficulty.xp)}',
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                  ),
-                  if (done)
-                    Wrap(
-                      spacing: 10,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(l.completed),
-                        if (game.canUndo(m, widget.now))
-                          TextButton.icon(
-                            onPressed: _busy ? null : _undo,
-                            style: TextButton.styleFrom(
-                              foregroundColor: const Color(0xFFB79BFF),
-                            ),
-                            icon: const Icon(
-                              CupertinoIcons.arrow_uturn_left,
-                              size: 16,
-                            ),
-                            label: Text(l.undo),
+                ),
+                PopupMenuButton<String>(
+                  tooltip: l.archive,
+                  enabled: !_busy,
+                  icon: const Icon(CupertinoIcons.ellipsis, size: 20),
+                  itemBuilder: (_) => [
+                    PopupMenuItem(value: 'archive', child: Text(l.archive)),
+                  ],
+                  onSelected: (_) => _archive(),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 16,
+              runSpacing: 10,
+              children: [
+                Eyebrow('+${l.xpAmount(m.difficulty.xp)}', color: champagne),
+                if (done)
+                  Wrap(
+                    spacing: 10,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(l.completed),
+                      if (game.canUndo(m, widget.now))
+                        TextButton.icon(
+                          onPressed: _busy ? null : _undo,
+                          style: TextButton.styleFrom(
+                            foregroundColor: const Color(0xFFB79BFF),
                           ),
-                      ],
-                    )
-                  else
-                    FilledButton(
-                      onPressed: _busy ? null : _complete,
-                      child: Text(l.complete),
-                    ),
-                ],
-              ),
-            ],
-          ),
+                          icon: const Icon(
+                            CupertinoIcons.arrow_uturn_left,
+                            size: 16,
+                          ),
+                          label: Text(l.undo),
+                        ),
+                    ],
+                  )
+                else
+                  HoldButton(
+                    label: l.complete,
+                    onDone: _busy ? null : _complete,
+                  ),
+              ],
+            ),
+          ],
         ),
       ),
     );

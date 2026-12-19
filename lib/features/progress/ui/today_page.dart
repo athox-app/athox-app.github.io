@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../core/fx.dart';
+import '../../../core/luxe.dart';
 import '../../../core/theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../missions/ui/mission_tile.dart';
@@ -12,6 +13,7 @@ import 'boss_card.dart';
 import 'dashboard.dart';
 import 'game_controller.dart';
 import 'progress_card.dart';
+import 'shop.dart';
 
 class TodayPage extends ConsumerWidget {
   const TodayPage({super.key});
@@ -43,23 +45,18 @@ class TodayPage extends ConsumerWidget {
         Appear(key: key, order: order++, child: child);
 
     final children = <Widget>[
-      item(Text(DateFormat.MMMMEEEEd('es').format(now), style: text.bodySmall)),
+      item(Eyebrow(DateFormat.MMMMEEEEd('es').format(now))),
       const SizedBox(height: 8),
       item(
-        ShaderMask(
-          shaderCallback: (r) => const LinearGradient(
-            colors: [Colors.white, Color(0xFFB79BFF)],
-          ).createShader(r),
-          child: Text(
-            l.yourNextLevel,
-            style: text.headlineLarge?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w600,
-            ),
+        Text(
+          l.yourNextLevel,
+          style: text.headlineLarge?.copyWith(
+            fontWeight: FontWeight.w200,
+            height: 1.15,
           ),
         ),
       ),
-      const SizedBox(height: 20),
+      const SizedBox(height: 24),
       if (active.isEmpty) ...[
         item(
           GlowCard(
@@ -81,10 +78,24 @@ class TodayPage extends ConsumerWidget {
         const SizedBox(height: 18),
       ],
       item(ProgressCard(game: game)),
-      const SizedBox(height: 14),
+      const SizedBox(height: 30),
+      if (active.isNotEmpty) ...[
+        item(
+          Center(
+            child: DayRing(
+              done: active.length - pending.length,
+              total: active.length,
+              label: l.today,
+            ),
+          ),
+        ),
+        const SizedBox(height: 24),
+      ],
       item(StatTiles(game: game, now: now)),
       const SizedBox(height: 20),
       item(WeekStrip(game: game, now: now)),
+      const SizedBox(height: 18),
+      item(ShopRow(game: game, now: now)),
       if (active.isNotEmpty) ...[
         const SizedBox(height: 22),
         item(BossCard(boss: WeeklyBoss.of(game, now))),

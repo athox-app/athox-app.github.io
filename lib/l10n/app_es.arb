@@ -220,5 +220,45 @@
   "doneToday": "Hechas hoy",
   "xpToday": "XP hoy",
   "doneShort": "Hechas",
-  "streakShort": "Racha"
+  "streakShort": "Racha",
+  "badgeFifty": "Imparable",
+  "badgeFiftyBody": "Completa 50 misiones.",
+  "badgeHundred": "Centenario",
+  "badgeHundredBody": "Completa 100 misiones.",
+  "badgeMonth": "Un mes entero",
+  "badgeMonthBody": "Mantén una racha de 30 días.",
+  "badgeLevelTen": "Doble dígito",
+  "badgeLevelTenBody": "Alcanza el nivel 10.",
+  "badgeBoss": "Cazajefes",
+  "badgeBossBody": "Derrota a un jefe semanal.",
+  "calendarTitle": "Tus últimas 16 semanas",
+  "activeDays": "{value, plural, =1{1 día activo} other{{value} días activos}}",
+  "@activeDays": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "shopTitle": "Tus recompensas",
+  "shopBody": "Ganas 1 moneda por cada 5 XP. Gástalas en premios que tú decides. Desliza para borrar.",
+  "coins": "{value, plural, =1{1 moneda} other{{value} monedas}}",
+  "@coins": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "freezeButton": "Salvar la racha de ayer · {cost} monedas",
+  "@freezeButton": {
+    "placeholders": {
+      "cost": {
+        "type": "int"
+      }
+    }
+  },
+  "redeem": "Canjear",
+  "rewardHint": "Por ejemplo: 1 hora de series",
+  "addReward": "Añadir recompensa"
 }

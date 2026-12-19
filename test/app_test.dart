@@ -54,7 +54,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(repository.game.missions.single.difficulty, Difficulty.ambitious);
     await scrollTo(tester, find.text('Completar'));
-    await tester.tap(find.text('Completar'));
+    final hold = await tester.startGesture(
+      tester.getCenter(find.text('Completar')),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump(const Duration(milliseconds: 800));
+    await hold.up();
     await tester.pumpAndSettle();
     expect(repository.game.xp, 100);
     expect(find.text('¡Has subido de nivel!'), findsOneWidget);

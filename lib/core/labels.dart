@@ -61,6 +61,11 @@ extension AppLabels on AppLocalizations {
     BadgeId.consistent => badgeConsistent,
     BadgeId.explorer => badgeExplorer,
     BadgeId.levelFive => badgeLevelFive,
+    BadgeId.fifty => badgeFifty,
+    BadgeId.hundred => badgeHundred,
+    BadgeId.month => badgeMonth,
+    BadgeId.levelTen => badgeLevelTen,
+    BadgeId.boss => badgeBoss,
   };
   String badgeBody(BadgeId b) => switch (b) {
     BadgeId.first => badgeFirstBody,
@@ -68,6 +73,11 @@ extension AppLabels on AppLocalizations {
     BadgeId.consistent => badgeConsistentBody,
     BadgeId.explorer => badgeExplorerBody,
     BadgeId.levelFive => badgeLevelFiveBody,
+    BadgeId.fifty => badgeFiftyBody,
+    BadgeId.hundred => badgeHundredBody,
+    BadgeId.month => badgeMonthBody,
+    BadgeId.levelTen => badgeLevelTenBody,
+    BadgeId.boss => badgeBossBody,
   };
 }
 
@@ -91,4 +101,9 @@ IconData badgeIcon(BadgeId b) => switch (b) {
   BadgeId.consistent => CupertinoIcons.flame,
   BadgeId.explorer => CupertinoIcons.compass,
   BadgeId.levelFive => CupertinoIcons.star,
+  BadgeId.fifty => CupertinoIcons.rocket,
+  BadgeId.hundred => CupertinoIcons.sparkles,
+  BadgeId.month => CupertinoIcons.calendar,
+  BadgeId.levelTen => CupertinoIcons.star_circle,
+  BadgeId.boss => CupertinoIcons.shield,
 };

@@ -87,15 +87,15 @@ class _Ambient extends CustomPainter {
     glow(
       Offset(size.width * (.85 + .1 * math.sin(a)), size.height * .08),
       size.width * .85,
-      .34,
+      .2,
     );
     glow(
       Offset(size.width * (.1 + .12 * math.cos(a)), size.height * .7),
       size.width * .75,
-      .2,
+      .1,
     );
     final random = math.Random(7);
-    for (var i = 0; i < 26; i++) {
+    for (var i = 0; i < 12; i++) {
       final x = random.nextDouble() * size.width;
       final turns = 1 + random.nextInt(3);
       final p = (random.nextDouble() + t * turns) % 1;
@@ -166,7 +166,7 @@ class _PressableState extends State<Pressable> {
   );
 }
 
-/// Tarjeta con borde degradado y brillo opcional.
+/// Panel de cristal sobrio: filo fino y, si destaca, un reflejo champán.
 class GlowCard extends StatelessWidget {
   const GlowCard({
     super.key,
@@ -182,43 +182,26 @@ class GlowCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AnimatedContainer(
     duration: const Duration(milliseconds: 400),
-    padding: const EdgeInsets.all(1.2),
+    padding: const EdgeInsets.all(.8),
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(18),
       gradient: LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
-          accent.withValues(alpha: glow ? 1 : .55),
-          const Color(0x22FFFFFF),
-          accent.withValues(alpha: glow ? .6 : .12),
+          glow ? const Color(0x99E9D9B6) : const Color(0x2EFFFFFF),
+          const Color(0x0AFFFFFF),
+          accent.withValues(alpha: glow ? .7 : .14),
         ],
       ),
-      boxShadow: [
-        BoxShadow(
-          color: accent.withValues(alpha: glow ? .42 : .12),
-          blurRadius: glow ? 34 : 22,
-          offset: const Offset(0, 10),
-        ),
-      ],
     ),
     child: Material(
       type: MaterialType.transparency,
       child: Container(
         padding: padding,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(23),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color.alphaBlend(
-                accent.withValues(alpha: .16),
-                const Color(0xFF131316),
-              ),
-              const Color(0xFF0D0D10),
-            ],
-          ),
+          borderRadius: BorderRadius.circular(17),
+          color: const Color(0xE60B0B0E),
         ),
         child: child,
       ),

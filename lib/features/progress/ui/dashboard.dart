@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../../core/luxe.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../core/fx.dart';
@@ -17,85 +18,43 @@ class StatTiles extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final today = game.completions.where((c) => c.day == dayKey(now)).toList();
     final streak = game.streak(now).current;
-    return Row(
-      children: [
-        _Tile(
-          CupertinoIcons.flame_fill,
-          const Color(0xFFFF8A3D),
-          streak,
-          l.streakShort,
-          semantics: l.streakDays(streak),
-          alive: streak > 0,
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        border: Border.symmetric(horizontal: BorderSide(color: hairline)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 18),
+        child: Row(
+          children: [
+            _Figure(streak, l.streakShort, semantics: l.streakDays(streak)),
+            const SizedBox(height: 46, child: VerticalDivider(color: hairline)),
+            _Figure(today.fold(0, (sum, c) => sum + c.xp), l.xpToday),
+            const SizedBox(height: 46, child: VerticalDivider(color: hairline)),
+            _Figure(today.length, l.doneShort),
+          ],
         ),
-        const SizedBox(width: 10),
-        _Tile(
-          CupertinoIcons.bolt_fill,
-          const Color(0xFFFFD166),
-          today.fold(0, (sum, c) => sum + c.xp),
-          l.xpToday,
-        ),
-        const SizedBox(width: 10),
-        _Tile(
-          CupertinoIcons.checkmark_seal_fill,
-          const Color(0xFF3DDC97),
-          today.length,
-          l.doneShort,
-        ),
-      ],
+      ),
     );
   }
 }
 
-class _Tile extends StatelessWidget {
-  const _Tile(
-    this.icon,
-    this.color,
-    this.value,
-    this.label, {
-    this.semantics,
-    this.alive = false,
-  });
-  final IconData icon;
-  final Color color;
+class _Figure extends StatelessWidget {
+  const _Figure(this.value, this.label, {this.semantics});
   final int value;
   final String label;
   final String? semantics;
-  final bool alive;
   @override
   Widget build(BuildContext context) => Expanded(
     child: Semantics(
       label: semantics,
-      child: GlowCard(
-        accent: color,
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
-        child: SizedBox(
-          width: double.infinity,
-          child: Column(
-            children: [
-              Loop(
-                duration: const Duration(milliseconds: 1400),
-                builder: (_, t) => Transform.scale(
-                  scale: alive ? 1 + .14 * (1 - (2 * t - 1).abs()) : 1,
-                  child: Icon(icon, color: color, size: 26),
-                ),
-              ),
-              const SizedBox(height: 6),
-              CountUp(
-                value,
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              FittedBox(
-                child: Text(
-                  label,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ),
-            ],
+      child: Column(
+        children: [
+          CountUp(
+            value,
+            style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w200),
           ),
-        ),
+          FittedBox(child: Eyebrow(label)),
+        ],
       ),
     ),
   );

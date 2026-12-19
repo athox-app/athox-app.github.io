@@ -32,6 +32,10 @@ class GameController extends Notifier<GameState> {
   Future<void> complete(String id, DateTime now) =>
       _commit((s) => s.complete(id, now));
   Future<void> undo(String id, DateTime now) => _commit((s) => s.undo(id, now));
+  Future<void> addReward(Reward reward) => _commit((s) => s.addReward(reward));
+  Future<void> removeReward(String id) => _commit((s) => s.removeReward(id));
+  Future<void> redeem(String id) => _commit((s) => s.redeem(id));
+  Future<void> freeze(DateTime now) => _commit((s) => s.freeze(now));
   Future<void> archive(String id) => _commit((s) => s.archive(id));
 }
 

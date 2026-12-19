@@ -154,7 +154,7 @@ void main() {
     });
   });
   group('logros e historial', () {
-    test('se desbloquean las cinco insignias y se conservan', () {
+    test('se desbloquean las insignias ganadas y se conservan', () {
       var game = GameState(
         missions: [
           for (final stat in LifeStat.values)
@@ -171,9 +171,23 @@ void main() {
           DateTime(2026, 12, i),
         );
       }
-      expect(game.badges, BadgeId.values.toSet());
+      expect(game.badges, {
+        BadgeId.first,
+        BadgeId.ten,
+        BadgeId.consistent,
+        BadgeId.explorer,
+        BadgeId.levelFive,
+        BadgeId.boss,
+      });
       expect(game.streak(DateTime(2027)).current, 0);
-      expect(game.badges, BadgeId.values.toSet());
+      expect(game.badges, {
+        BadgeId.first,
+        BadgeId.ten,
+        BadgeId.consistent,
+        BadgeId.explorer,
+        BadgeId.levelFive,
+        BadgeId.boss,
+      });
     });
     test('serialización conserva periodos, recompensas y archivo', () {
       final game = GameState(

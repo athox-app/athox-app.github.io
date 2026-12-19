@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import '../../missions/domain/mission.dart';
 
 class LevelProgress {
@@ -51,14 +52,101 @@ class Streak {
   }
 }
 
-enum BadgeId { first, ten, consistent, explorer, levelFive }
+enum BadgeId {
+  first,
+  ten,
+  consistent,
+  explorer,
+  levelFive,
+  fifty,
+  hundred,
+  month,
+  levelTen,
+  boss,
+}
+
+/// Premio que define la propia persona y paga con monedas.
+class Reward {
+  const Reward(this.id, this.title, this.cost);
+  final String id;
+  final String title;
+  final int cost;
+  Map<String, dynamic> toJson() => {'id': id, 'title': title, 'cost': cost};
+  factory Reward.fromJson(Map<String, dynamic> json) => Reward(
+    json['id'] as String,
+    json['title'] as String,
+    json['cost'] as int,
+  );
+}
 
 class GameState {
   GameState({
     List<Mission> missions = const [],
     List<Completion> completions = const [],
+    List<Reward> rewards = const [],
+    List<String> frozen = const [],
+    this.spent = 0,
   }) : missions = List.unmodifiable(missions),
-       completions = List.unmodifiable(completions);
+       completions = List.unmodifiable(completions),
+       rewards = List.unmodifiable(rewards),
+       frozen = List.unmodifiable(frozen);
+  final List<Reward> rewards;
+
+  /// Días salvados con un comodín: cuentan para la racha, no dan XP.
+  final List<String> frozen;
+  final int spent;
+  static const freezeCost = 50;
+
+  /// 1 moneda por cada 5 XP.
+  int get coins => math.max(0, xp ~/ 5 - spent);
+
+  GameState _with({
+    List<Mission>? missions,
+    List<Completion>? completions,
+    List<Reward>? rewards,
+    List<String>? frozen,
+    int? spent,
+  }) => GameState(
+    missions: missions ?? this.missions,
+    completions: completions ?? this.completions,
+    rewards: rewards ?? this.rewards,
+    frozen: frozen ?? this.frozen,
+    spent: spent ?? this.spent,
+  );
+
+  GameState addReward(Reward reward) {
+    if (reward.title.trim().isEmpty || reward.cost <= 0) {
+      throw ArgumentError('Invalid reward');
+    }
+    return _with(rewards: [...rewards, reward]);
+  }
+
+  GameState removeReward(String id) =>
+      _with(rewards: rewards.where((r) => r.id != id).toList());
+  GameState redeem(String id) {
+    final reward = rewards.where((r) => r.id == id).firstOrNull;
+    if (reward == null || coins < reward.cost) return this;
+    return _with(spent: spent + reward.cost);
+  }
+
+  /// Se puede salvar ayer si quedó vacío y anteayer había racha.
+  bool canFreeze(DateTime now) {
+    final days = {...completions.map((c) => c.day), ...frozen};
+    String ago(int n) => dayKey(civilDay(now).subtract(Duration(days: n)));
+    return coins >= freezeCost &&
+        !days.contains(ago(1)) &&
+        days.contains(ago(2));
+  }
+
+  GameState freeze(DateTime now) => canFreeze(now)
+      ? _with(
+          frozen: [
+            ...frozen,
+            dayKey(civilDay(now).subtract(const Duration(days: 1))),
+          ],
+          spent: spent + freezeCost,
+        )
+      : this;
   final List<Mission> missions;
   final List<Completion> completions;
   int get xp => completions.fold(0, (total, c) => total + c.xp);
@@ -67,7 +155,7 @@ class GameState {
       .where((c) => c.stat == stat)
       .fold(0, (total, c) => total + c.xp);
   Streak streak(DateTime now) =>
-      Streak.fromDays(completions.map((c) => c.day), now);
+      Streak.fromDays([...completions.map((c) => c.day), ...frozen], now);
   bool isDone(Mission mission, DateTime now) => completions.any(
     (c) => c.missionId == mission.id && c.period == periodKey(mission, now),
   );
@@ -89,22 +177,37 @@ class GameState {
       BadgeId.consistent,
     if (LifeStat.values.every((s) => statXp(s) > 0)) BadgeId.explorer,
     if (level.level >= 5) BadgeId.levelFive,
+    if (completions.length >= 50) BadgeId.fifty,
+    if (completions.length >= 100) BadgeId.hundred,
+    if (Streak.fromDays([
+          ...completions.map((c) => c.day),
+          ...frozen,
+        ], DateTime.utc(9999)).best >=
+        30)
+      BadgeId.month,
+    if (level.level >= 10) BadgeId.levelTen,
+    if (_beatABoss) BadgeId.boss,
   };
+  bool get _beatABoss {
+    final weeks = <DateTime, int>{};
+    for (final c in completions) {
+      final week = weekStart(DateTime.parse('${c.day}T00:00:00Z'));
+      weeks[week] = (weeks[week] ?? 0) + c.xp;
+    }
+    return weeks.values.any((xp) => xp >= 300);
+  }
+
   GameState add(Mission mission) {
     if (mission.title.trim().isEmpty ||
         mission.title.length > 80 ||
         missions.any((m) => m.id == mission.id)) {
       throw ArgumentError('Invalid mission');
     }
-    return GameState(
-      missions: [...missions, mission],
-      completions: completions,
-    );
+    return _with(missions: [...missions, mission]);
   }
 
-  GameState archive(String id) => GameState(
+  GameState archive(String id) => _with(
     missions: missions.map((m) => m.id == id ? m.archive() : m).toList(),
-    completions: completions,
   );
 
   /// Solo se puede deshacer lo completado hoy, para no reescribir el pasado.
@@ -118,8 +221,7 @@ class GameState {
   GameState undo(String id, DateTime now) {
     final mission = missions.where((m) => m.id == id).firstOrNull;
     if (mission == null || !canUndo(mission, now)) return this;
-    return GameState(
-      missions: missions,
+    return _with(
       completions: completions
           .where((c) => !_undoable(c, mission, now))
           .toList(),
@@ -132,8 +234,7 @@ class GameState {
       return this;
     }
     if (completions.any((c) => c.day.compareTo(dayKey(now)) > 0)) return this;
-    return GameState(
-      missions: missions,
+    return _with(
       completions: [
         ...completions,
         Completion(
@@ -151,6 +252,9 @@ class GameState {
     'version': 1,
     'missions': missions.map((m) => m.toJson()).toList(),
     'completions': completions.map((c) => c.toJson()).toList(),
+    'rewards': rewards.map((r) => r.toJson()).toList(),
+    'frozen': frozen,
+    'spent': spent,
   };
   factory GameState.fromJson(Map<String, dynamic> json) {
     if (json['version'] != 1) throw const FormatException('Unknown schema');
@@ -161,6 +265,12 @@ class GameState {
       completions: (json['completions'] as List)
           .map((c) => Completion.fromJson(Map<String, dynamic>.from(c as Map)))
           .toList(),
+      // Claves nuevas: los datos guardados antes no las tienen.
+      rewards: ((json['rewards'] ?? const []) as List)
+          .map((r) => Reward.fromJson(Map<String, dynamic>.from(r as Map)))
+          .toList(),
+      frozen: ((json['frozen'] ?? const []) as List).cast<String>(),
+      spent: (json['spent'] ?? 0) as int,
     );
   }
 }

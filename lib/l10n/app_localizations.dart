@@ -861,6 +861,120 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Racha'**
   String get streakShort;
+
+  /// No description provided for @badgeFifty.
+  ///
+  /// In es, this message translates to:
+  /// **'Imparable'**
+  String get badgeFifty;
+
+  /// No description provided for @badgeFiftyBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Completa 50 misiones.'**
+  String get badgeFiftyBody;
+
+  /// No description provided for @badgeHundred.
+  ///
+  /// In es, this message translates to:
+  /// **'Centenario'**
+  String get badgeHundred;
+
+  /// No description provided for @badgeHundredBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Completa 100 misiones.'**
+  String get badgeHundredBody;
+
+  /// No description provided for @badgeMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Un mes entero'**
+  String get badgeMonth;
+
+  /// No description provided for @badgeMonthBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Mantén una racha de 30 días.'**
+  String get badgeMonthBody;
+
+  /// No description provided for @badgeLevelTen.
+  ///
+  /// In es, this message translates to:
+  /// **'Doble dígito'**
+  String get badgeLevelTen;
+
+  /// No description provided for @badgeLevelTenBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Alcanza el nivel 10.'**
+  String get badgeLevelTenBody;
+
+  /// No description provided for @badgeBoss.
+  ///
+  /// In es, this message translates to:
+  /// **'Cazajefes'**
+  String get badgeBoss;
+
+  /// No description provided for @badgeBossBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Derrota a un jefe semanal.'**
+  String get badgeBossBody;
+
+  /// No description provided for @calendarTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus últimas 16 semanas'**
+  String get calendarTitle;
+
+  /// No description provided for @activeDays.
+  ///
+  /// In es, this message translates to:
+  /// **'{value, plural, =1{1 día activo} other{{value} días activos}}'**
+  String activeDays(int value);
+
+  /// No description provided for @shopTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus recompensas'**
+  String get shopTitle;
+
+  /// No description provided for @shopBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Ganas 1 moneda por cada 5 XP. Gástalas en premios que tú decides. Desliza para borrar.'**
+  String get shopBody;
+
+  /// No description provided for @coins.
+  ///
+  /// In es, this message translates to:
+  /// **'{value, plural, =1{1 moneda} other{{value} monedas}}'**
+  String coins(int value);
+
+  /// No description provided for @freezeButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Salvar la racha de ayer · {cost} monedas'**
+  String freezeButton(int cost);
+
+  /// No description provided for @redeem.
+  ///
+  /// In es, this message translates to:
+  /// **'Canjear'**
+  String get redeem;
+
+  /// No description provided for @rewardHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Por ejemplo: 1 hora de series'**
+  String get rewardHint;
+
+  /// No description provided for @addReward.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir recompensa'**
+  String get addReward;
 }
 
 class _AppLocalizationsDelegate

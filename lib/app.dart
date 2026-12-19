@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'core/brand.dart';
 import 'core/fx.dart';
+import 'core/labels.dart';
 import 'core/theme.dart';
 import 'features/missions/ui/mission_editor.dart';
 import 'features/missions/ui/missions_page.dart';
@@ -12,6 +13,7 @@ import 'features/missions/ui/suggestions_page.dart';
 import 'features/profile/ui/profile_page.dart';
 import 'features/progress/ui/game_controller.dart';
 import 'features/progress/ui/celebration.dart';
+import 'features/progress/ui/shop.dart';
 import 'features/progress/ui/today_page.dart';
 import 'l10n/app_localizations.dart';
 
@@ -59,6 +61,7 @@ class _AthoxAppState extends State<AthoxApp> {
         ],
       ),
       GoRoute(path: '/suggest', builder: (_, _) => const SuggestionsPage()),
+      GoRoute(path: '/shop', builder: (_, _) => const ShopPage()),
       GoRoute(path: '/new', builder: (_, _) => const MissionEditor()),
     ],
   );
@@ -116,7 +119,15 @@ class _AppShellState extends ConsumerState<AppShell>
         return;
       }
       HapticFeedback.mediumImpact();
-      final badge = after.badges.difference(before.badges).isNotEmpty;
+      final fresh = after.badges.difference(before.badges);
+      final badge = fresh.isNotEmpty;
+      if (badge) {
+        showBurst(
+          context,
+          MediaQuery.sizeOf(context).center(Offset.zero),
+          '🏅 ${l.badgeTitle(fresh.first)}',
+        );
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(

@@ -10,6 +10,7 @@ import '../../progress/domain/game.dart';
 import '../../progress/ui/game_controller.dart';
 import '../../progress/ui/progress_card.dart';
 import 'class_card.dart';
+import 'streak_calendar.dart';
 
 class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key});
@@ -29,6 +30,8 @@ class ProfilePage extends ConsumerWidget {
         Appear(child: ProgressCard(game: game)),
         const SizedBox(height: 16),
         Appear(order: 2, child: ClassCard(game: game)),
+        const SizedBox(height: 28),
+        StreakCalendar(game: game, now: now),
         const SizedBox(height: 24),
         _Metric(label: l.totalXp, value: '${game.xp}'),
         _Metric(

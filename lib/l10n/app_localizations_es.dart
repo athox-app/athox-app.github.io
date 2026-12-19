@@ -445,4 +445,80 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get streakShort => 'Racha';
+
+  @override
+  String get badgeFifty => 'Imparable';
+
+  @override
+  String get badgeFiftyBody => 'Completa 50 misiones.';
+
+  @override
+  String get badgeHundred => 'Centenario';
+
+  @override
+  String get badgeHundredBody => 'Completa 100 misiones.';
+
+  @override
+  String get badgeMonth => 'Un mes entero';
+
+  @override
+  String get badgeMonthBody => 'Mantén una racha de 30 días.';
+
+  @override
+  String get badgeLevelTen => 'Doble dígito';
+
+  @override
+  String get badgeLevelTenBody => 'Alcanza el nivel 10.';
+
+  @override
+  String get badgeBoss => 'Cazajefes';
+
+  @override
+  String get badgeBossBody => 'Derrota a un jefe semanal.';
+
+  @override
+  String get calendarTitle => 'Tus últimas 16 semanas';
+
+  @override
+  String activeDays(int value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: '$value días activos',
+      one: '1 día activo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shopTitle => 'Tus recompensas';
+
+  @override
+  String get shopBody =>
+      'Ganas 1 moneda por cada 5 XP. Gástalas en premios que tú decides. Desliza para borrar.';
+
+  @override
+  String coins(int value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: '$value monedas',
+      one: '1 moneda',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String freezeButton(int cost) {
+    return 'Salvar la racha de ayer · $cost monedas';
+  }
+
+  @override
+  String get redeem => 'Canjear';
+
+  @override
+  String get rewardHint => 'Por ejemplo: 1 hora de series';
+
+  @override
+  String get addReward => 'Añadir recompensa';
 }
