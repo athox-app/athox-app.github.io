@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -27,20 +26,6 @@ class TodayPage extends ConsumerWidget {
     final active = game.missions.where((m) => !m.archived).toList();
     final pending = active.where((m) => !game.isDone(m, now)).toList();
     final done = active.where((m) => game.canUndo(m, now)).toList();
-    Widget suggest() => Pressable(
-      child: FilledButton.icon(
-        onPressed: () => context.push('/suggest'),
-        icon: const Icon(CupertinoIcons.sparkles),
-        label: Text(l.suggestButton),
-      ),
-    );
-    Widget create(String label) => Pressable(
-      child: OutlinedButton.icon(
-        onPressed: () => context.push('/new'),
-        icon: const Icon(CupertinoIcons.plus),
-        label: Text(label),
-      ),
-    );
     var order = 0;
     Widget item(Widget child, {Key? key}) =>
         Appear(key: key, order: order++, child: child);
@@ -71,9 +56,12 @@ class TodayPage extends ConsumerWidget {
                 const SizedBox(height: 8),
                 Text(l.emptyBody, style: const TextStyle(color: athoxMuted)),
                 const SizedBox(height: 18),
-                suggest(),
-                const SizedBox(height: 10),
-                create(l.createFirst),
+                Pressable(
+                  child: FilledButton(
+                    onPressed: () => context.push('/quiz'),
+                    child: const Text('Hacer mi test'),
+                  ),
+                ),
               ],
             ),
           ),
@@ -143,10 +131,6 @@ class TodayPage extends ConsumerWidget {
               MissionTile(mission: m, now: now),
               key: ValueKey(m.id),
             ),
-        const SizedBox(height: 14),
-        create(l.newMission),
-        const SizedBox(height: 10),
-        suggest(),
         if (done.isNotEmpty) ...[
           const SizedBox(height: 26),
           Text(l.doneToday, style: text.titleLarge),

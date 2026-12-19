@@ -69,18 +69,10 @@ void main() {
       minutes: 15,
     );
     final plan = planFor(profile);
-    expect(plan.length, lessThanOrEqualTo(3));
+    expect(plan.where((i) => i.cadence == Cadence.daily), isNotEmpty);
+    expect(plan.where((i) => i.id.startsWith('week-')), hasLength(2));
     expect(plan.map((i) => i.id), containsAll(['study', 'gym']));
-    final missions = [
-      for (final i in plan)
-        Mission(
-          id: i.id,
-          title: i.mission,
-          stat: i.stat,
-          cadence: i.cadence,
-          difficulty: i.difficulty,
-        ),
-    ];
+    final missions = missionsFor(profile);
     final game = GameState().onboard(profile, missions);
     expect(game.onboard(profile, missions).missions.length, plan.length);
     expect(GameState.fromJson(game.toJson()).profile!.name, 'Ana');

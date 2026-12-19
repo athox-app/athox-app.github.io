@@ -34,6 +34,13 @@ class Mission {
     difficulty: difficulty,
     archived: true,
   );
+  Mission restore() => Mission(
+    id: id,
+    title: title,
+    stat: stat,
+    cadence: cadence,
+    difficulty: difficulty,
+  );
   Map<String, dynamic> toJson() => {
     'id': id,
     'title': title,

@@ -193,7 +193,7 @@ abstract class AppLocalizations {
   /// No description provided for @emptyBody.
   ///
   /// In es, this message translates to:
-  /// **'Crea tu primer hábito o misión. Tú eliges qué significa avanzar.'**
+  /// **'Haz el test y prepararemos tus misiones.'**
   String get emptyBody;
 
   /// No description provided for @createFirst.
@@ -217,7 +217,7 @@ abstract class AppLocalizations {
   /// No description provided for @missionListSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Dale una intención a tu día.'**
+  /// **'Preparadas para ti según tu test.'**
   String get missionListSubtitle;
 
   /// No description provided for @all.

@@ -76,8 +76,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get emptyTitle => 'Toda aventura empieza con algo pequeño.';
 
   @override
-  String get emptyBody =>
-      'Crea tu primer hábito o misión. Tú eliges qué significa avanzar.';
+  String get emptyBody => 'Haz el test y prepararemos tus misiones.';
 
   @override
   String get createFirst => 'Crear mi primera misión';
@@ -90,7 +89,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Disfruta lo que has conseguido. No tienes misiones pendientes.';
 
   @override
-  String get missionListSubtitle => 'Dale una intención a tu día.';
+  String get missionListSubtitle => 'Preparadas para ti según tu test.';
 
   @override
   String get all => 'Todas';

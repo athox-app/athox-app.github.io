@@ -63,31 +63,6 @@ class _MissionTileState extends ConsumerState<MissionTile> {
         .undo(widget.mission.id, DateTime.now());
   });
 
-  Future<void> _archive() async {
-    final l = AppLocalizations.of(context);
-    final yes = await showAdaptiveDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog.adaptive(
-        title: Text(l.archiveTitle),
-        content: Text(l.archiveBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l.archive),
-          ),
-        ],
-      ),
-    );
-    if (yes != true || !mounted) return;
-    await _run(
-      () => ref.read(gameProvider.notifier).archive(widget.mission.id),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -177,15 +152,6 @@ class _MissionTileState extends ConsumerState<MissionTile> {
                         ),
                     ],
                   ),
-                ),
-                PopupMenuButton<String>(
-                  tooltip: l.archive,
-                  enabled: !_busy,
-                  icon: const Icon(CupertinoIcons.ellipsis, size: 20),
-                  itemBuilder: (_) => [
-                    PopupMenuItem(value: 'archive', child: Text(l.archive)),
-                  ],
-                  onSelected: (_) => _archive(),
                 ),
               ],
             ),

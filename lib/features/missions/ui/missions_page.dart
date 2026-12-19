@@ -1,7 +1,5 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import '../../../core/fx.dart';
 import '../../../core/luxe.dart';
 import '../../../core/labels.dart';
@@ -38,12 +36,6 @@ class _MissionsPageState extends ConsumerState<MissionsPage> {
         Text(l.missions, style: Theme.of(context).textTheme.headlineLarge),
         const SizedBox(height: 8),
         Text(l.missionListSubtitle, style: const TextStyle(color: athoxMuted)),
-        const SizedBox(height: 24),
-        FilledButton.icon(
-          onPressed: () => context.push('/new'),
-          icon: const Icon(CupertinoIcons.plus),
-          label: Text(l.newMission),
-        ),
         const SizedBox(height: 24),
         Segmented<Cadence?>(
           options: [

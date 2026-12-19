@@ -64,18 +64,10 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     setState(() => _saving = true);
     final l = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final stamp = DateTime.now().microsecondsSinceEpoch;
     try {
-      await ref.read(gameProvider.notifier).setProfile(_profile, [
-        for (final (i, idea) in planFor(_profile).indexed)
-          Mission(
-            id: '$stamp-$i',
-            title: idea.mission,
-            stat: idea.stat,
-            cadence: idea.cadence,
-            difficulty: idea.difficulty,
-          ),
-      ]);
+      await ref
+          .read(gameProvider.notifier)
+          .setProfile(_profile, missionsFor(_profile));
       HapticFeedback.heavyImpact();
       widget.onDone?.call();
     } catch (_) {
@@ -458,7 +450,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
         const Appear(order: 2, child: Eyebrow('Tu plan', color: champagne)),
         for (final (i, idea) in planFor(_profile).indexed)
           Appear(
-            order: 3 + i,
+            order: 3 + math.min(i, 6),
             child: ListTile(
               contentPadding: EdgeInsets.zero,
               leading: Text(idea.emoji, style: const TextStyle(fontSize: 26)),

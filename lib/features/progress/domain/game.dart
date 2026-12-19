@@ -119,13 +119,23 @@ class GameState {
     profile: profile ?? this.profile,
   );
 
-  /// Guarda el test y añade su plan sin repetir misiones que ya existan.
+  /// Guarda el test y deja activas exactamente las misiones del plan. Las que
+  /// ya existían (por título) conservan su historial.
   GameState onboard(PlayerProfile profile, List<Mission> plan) {
-    final titles = missions.where((m) => !m.archived).map((m) => m.title);
-    final known = titles.toSet();
+    final wanted = plan.map((m) => m.title).toSet();
+    final kept = <String>{};
+    final synced = [
+      for (final m in missions)
+        wanted.contains(m.title) && kept.add(m.title)
+            ? m.restore()
+            : m.archive(),
+    ];
     return plan
-        .where((m) => !known.contains(m.title))
-        .fold(_with(profile: profile), (game, m) => game.add(m));
+        .where((m) => !kept.contains(m.title))
+        .fold(
+          _with(profile: profile, missions: synced),
+          (game, m) => game.add(m),
+        );
   }
 
   GameState redeem(String id) {

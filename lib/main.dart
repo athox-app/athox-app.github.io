@@ -8,6 +8,7 @@ import 'core/intro.dart';
 import 'core/theme.dart';
 import 'features/progress/data/game_repository.dart';
 import 'features/progress/ui/game_controller.dart';
+import 'features/onboarding/domain/profile.dart';
 import 'features/onboarding/ui/onboarding_page.dart';
 import 'l10n/app_localizations.dart';
 
@@ -51,8 +52,13 @@ class _StartupState extends State<Startup> {
   Future<GameRepository> _load() async {
     await Hive.initFlutter();
     final repository = HiveGameRepository(await Hive.openBox<String>('athox'));
-    repository
-        .load(); // Validate before entering the app, never overwrite unreadable data.
+    // Validate before entering the app, never overwrite unreadable data.
+    final game = repository.load();
+    // Pone al día las misiones de quien ya hizo el test.
+    final profile = game.profile;
+    if (profile != null) {
+      await repository.save(game.onboard(profile, missionsFor(profile)));
+    }
     return repository;
   }
 

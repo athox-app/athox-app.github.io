@@ -28,14 +28,15 @@ Future<void> capture(WidgetTester tester, GlobalKey key, String name) async {
 }
 
 void main() {
-  testWidgets('crear, completar, subir de nivel y consultar perfil', (
-    tester,
-  ) async {
+  testWidgets('completar, subir de nivel y consultar perfil', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final repository = MemoryRepository();
+    final repository = MemoryRepository()
+      ..game = GameState(
+        missions: [mission(id: 'big', difficulty: Difficulty.ambitious)],
+      );
     await tester.pumpWidget(
       ProviderScope(
         overrides: [repositoryProvider.overrideWithValue(repository)],
@@ -43,16 +44,6 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await scrollTo(tester, find.text('Crear mi primera misión'));
-    await tester.tap(find.text('Crear mi primera misión'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField), 'Leer 20 minutos');
-    await scrollTo(tester, find.text('Gran misión'));
-    await tester.tap(find.text('Gran misión'));
-    await scrollTo(tester, find.text('Crear misión'));
-    await tester.tap(find.text('Crear misión'));
-    await tester.pumpAndSettle();
-    expect(repository.game.missions.single.difficulty, Difficulty.ambitious);
     await scrollTo(tester, find.text('Completar'));
     final hold = await tester.startGesture(
       tester.getCenter(find.text('Completar')),

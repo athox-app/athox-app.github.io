@@ -124,9 +124,64 @@ const interests = [
   ),
 ];
 
-/// Misiones hechas a medida: primero lo que le gusta dentro de lo que quiere
-/// mejorar; cada área elegida recibe al menos una. Poco tiempo, pocas misiones.
+const _weekly = {
+  LifeStat.health: ('🥾', 'Una sesión larga de ejercicio'),
+  LifeStat.mind: ('🧠', 'Terminar un capítulo o una lección'),
+  LifeStat.social: ('☕', 'Quedar con alguien'),
+  LifeStat.money: ('🏦', 'Apartar un ahorro'),
+  LifeStat.creativity: ('✨', 'Terminar algo y enseñarlo'),
+};
+const _challenges = {
+  'start': 'Reto: 5 minutos de lo que más pospones',
+  'keep': 'Reto: deja hoy preparado lo de mañana',
+  'phone': 'Reto: una hora con el móvil en otra habitación',
+  'time': 'Reto: apunta en qué se te va un día entero',
+};
+
+/// El plan completo: misiones del día, un objetivo semanal por área y un reto
+/// contra lo que más te frena.
 List<Interest> planFor(PlayerProfile profile) {
+  final areas = profile.areas.isEmpty ? [LifeStat.health] : profile.areas;
+  return [
+    ..._routine(profile),
+    for (final area in areas)
+      Interest(
+        'week-${area.name}',
+        _weekly[area]!.$1,
+        '',
+        area,
+        _weekly[area]!.$2,
+        Cadence.weekly,
+        Difficulty.medium,
+      ),
+    if (_challenges[profile.obstacle] case final challenge?)
+      Interest(
+        'challenge',
+        '🎯',
+        '',
+        areas.first,
+        challenge,
+        Cadence.once,
+        Difficulty.ambitious,
+      ),
+  ];
+}
+
+/// El plan como misiones. El id sale del título para que no se dupliquen.
+List<Mission> missionsFor(PlayerProfile profile) => [
+  for (final idea in planFor(profile))
+    Mission(
+      id: 'plan:${idea.mission}',
+      title: idea.mission,
+      stat: idea.stat,
+      cadence: idea.cadence,
+      difficulty: idea.difficulty,
+    ),
+];
+
+/// Primero lo que le gusta dentro de lo que quiere mejorar; cada área elegida
+/// recibe al menos una. Poco tiempo, pocas misiones.
+List<Interest> _routine(PlayerProfile profile) {
   final limit = profile.minutes <= 15
       ? 3
       : profile.minutes <= 40
@@ -148,8 +203,7 @@ List<Interest> planFor(PlayerProfile profile) {
   for (var round = 0; round < 3 && plan.length < limit; round++) {
     for (final queue in queues) {
       if (plan.length >= limit || round >= queue.length) continue;
-      final liked = profile.interests.contains(queue[round].id);
-      if (round == 0 || liked) plan.add(queue[round]);
+      plan.add(queue[round]);
     }
   }
   return plan;

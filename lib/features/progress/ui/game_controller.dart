@@ -27,17 +27,14 @@ class GameController extends Notifier<GameState> {
     return result;
   }
 
-  Future<void> add(Mission mission) => _commit((s) => s.add(mission));
-  Future<void> addAll(List<Mission> missions) =>
-      _commit((s) => missions.fold(s, (game, m) => game.add(m)));
   Future<void> complete(String id, DateTime now) =>
       _commit((s) => s.complete(id, now));
   Future<void> undo(String id, DateTime now) => _commit((s) => s.undo(id, now));
+  Future<void> add(Mission mission) => _commit((s) => s.add(mission));
   Future<void> setProfile(PlayerProfile profile, List<Mission> plan) =>
       _commit((s) => s.onboard(profile, plan));
   Future<void> redeem(String id) => _commit((s) => s.redeem(id));
   Future<void> freeze(DateTime now) => _commit((s) => s.freeze(now));
-  Future<void> archive(String id) => _commit((s) => s.archive(id));
 }
 
 final clockProvider = StreamProvider<DateTime>((ref) async* {
