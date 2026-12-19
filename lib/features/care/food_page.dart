@@ -9,6 +9,7 @@ import '../../core/page.dart';
 import '../../core/theme.dart';
 import '../../core/toast.dart';
 import '../missions/domain/mission.dart';
+import '../food/kitchen.dart';
 import '../progress/ui/game_controller.dart';
 
 const _habits = {
@@ -19,6 +20,46 @@ const _habits = {
   'calma': ('Una comida sin pantallas', CupertinoIcons.device_phone_portrait),
   'cocinar': ('Preparar algo yo', CupertinoIcons.hand_thumbsup_fill),
 };
+
+const _tools = [
+  ('Recetas', 'Fáciles, con filtros', CupertinoIcons.book_fill, RecipesPage()),
+  (
+    '¿Qué tengo en la nevera?',
+    'Te digo qué cocinar',
+    CupertinoIcons.search,
+    FridgePage(),
+  ),
+  (
+    'Menú semanal',
+    'Con lista de la compra',
+    CupertinoIcons.calendar,
+    MenuPage(),
+  ),
+  (
+    'Monta tu plato',
+    'Mira qué le falta',
+    CupertinoIcons.circle_grid_hex_fill,
+    PlatePage(),
+  ),
+  (
+    'Arcoíris semanal',
+    'Frutas y verduras distintas',
+    CupertinoIcons.color_filter_fill,
+    RainbowPage(),
+  ),
+  (
+    'Energía',
+    'Examen, entreno y descanso',
+    CupertinoIcons.bolt_fill,
+    EnergyPage(),
+  ),
+  (
+    'Alergias y gustos',
+    'Lo que no puedes comer',
+    CupertinoIcons.slider_horizontal_3,
+    DietPage(),
+  ),
+];
 
 /// Hábitos que suman. A propósito, ni calorías ni peso.
 class FoodPage extends ConsumerWidget {
@@ -58,6 +99,18 @@ class FoodPage extends ConsumerWidget {
       eyebrow: 'Come para estar fuerte',
       title: 'Comida',
       children: [
+        for (final (title, subtitle, icon, page) in _tools)
+          Card(
+            margin: const EdgeInsets.only(bottom: 10),
+            child: ListTile(
+              onTap: () => openPage(context, page),
+              leading: Icon(icon, color: champagne),
+              title: Text(title),
+              subtitle: Text(subtitle),
+              trailing: const Icon(CupertinoIcons.chevron_right, size: 16),
+            ),
+          ),
+        const SizedBox(height: 16),
         const SizedBox(height: 180, child: CustomPaint(painter: _Plate())),
         const SizedBox(height: 10),
         const Text(

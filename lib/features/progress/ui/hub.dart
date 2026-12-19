@@ -1,8 +1,12 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/fx.dart';
+import '../../../core/luxe.dart';
+import '../../grow/day.dart';
+import 'game_controller.dart';
 
 const _doors = [
   ('/body', 'Cuerpo', CupertinoIcons.bolt_fill, Color(0xFFD9542F)),
@@ -65,6 +69,56 @@ class Hub extends StatelessWidget {
         ),
     ],
   );
+}
+
+/// Las tres cosas de hoy, de un vistazo.
+class DayCard extends ConsumerWidget {
+  const DayCard({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final plan = dayPlan(ref.watch(gameProvider), DateTime.now());
+    final done = plan.where((t) => t.done).length;
+    return Pressable(
+      child: GestureDetector(
+        onTap: () {
+          HapticFeedback.selectionClick();
+          context.push('/day');
+        },
+        child: Container(
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(30),
+            gradient: LinearGradient(
+              colors: [
+                champagne.withValues(alpha: .28),
+                const Color(0xFF12101A),
+              ],
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Eyebrow('Tu día · $done de ${plan.length}', color: champagne),
+              for (final task in plan)
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Row(
+                    children: [
+                      Diamond(
+                        size: 10,
+                        color: task.done ? champagne : Colors.white24,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(task.title)),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class StuckButton extends StatelessWidget {

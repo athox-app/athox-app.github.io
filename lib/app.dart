@@ -1,4 +1,5 @@
 import 'core/liquid.dart';
+import 'features/grow/grow_pages.dart';
 import 'features/care/breathe_page.dart';
 import 'features/care/doors.dart';
 import 'features/care/food_page.dart';
@@ -112,6 +113,10 @@ class _AthoxAppState extends State<AthoxApp> {
       GoRoute(path: '/journal', builder: (_, _) => const JournalPage()),
       GoRoute(path: '/study', builder: (_, _) => const StudyPage()),
       GoRoute(path: '/support', builder: (_, _) => const SupportPage()),
+      GoRoute(path: '/day', builder: (_, _) => const DayPage()),
+      GoRoute(path: '/goals', builder: (_, _) => const GoalsPage()),
+      GoRoute(path: '/learn', builder: (_, _) => const LearnPage()),
+      GoRoute(path: '/review', builder: (_, _) => const ReviewPage()),
       GoRoute(path: '/shop', builder: (_, _) => const ShopPage()),
     ],
   );

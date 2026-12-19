@@ -117,6 +117,10 @@ void main() {
         '/journal',
         '/study',
         '/support',
+        '/day',
+        '/goals',
+        '/learn',
+        '/review',
       ]) {
         route == '/missions' || route == '/profile'
             ? router.go(route)

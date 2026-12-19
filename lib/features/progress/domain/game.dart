@@ -119,7 +119,9 @@ class GameState {
     Map<String, Map<String, String>> care = const {},
     this.bedtime,
     Map<String, String> exams = const {},
-  }) : care = Map.unmodifiable(care),
+    Map<String, String> notes = const {},
+  }) : notes = Map.unmodifiable(notes),
+       care = Map.unmodifiable(care),
        exams = Map.unmodifiable(exams),
        moods = Map.unmodifiable(moods),
        challenges = Map.unmodifiable(challenges),
@@ -161,6 +163,12 @@ class GameState {
 
   /// Asignatura → día del examen.
   final Map<String, String> exams;
+
+  /// Ajustes y apuntes privados: alergias, menú, metas, revisiones.
+  final Map<String, String> notes;
+  String note(String key) => notes[key] ?? '';
+  GameState setNote(String key, String value) =>
+      _with(notes: {...notes, key: value});
 
   String careOf(DateTime now, String key) => care[dayKey(now)]?[key] ?? '';
   GameState setCare(String key, String value, DateTime now) => _with(
@@ -268,6 +276,7 @@ class GameState {
     Map<String, Map<String, String>>? care,
     String? bedtime,
     Map<String, String>? exams,
+    Map<String, String>? notes,
   }) => GameState(
     missions: missions ?? this.missions,
     completions: completions ?? this.completions,
@@ -286,6 +295,7 @@ class GameState {
     care: care ?? this.care,
     bedtime: bedtime ?? this.bedtime,
     exams: exams ?? this.exams,
+    notes: notes ?? this.notes,
   );
 
   GameState withGlass(bool on) => _with(glass: on);
@@ -299,6 +309,7 @@ class GameState {
     care: care,
     bedtime: bedtime,
     exams: exams,
+    notes: notes,
   );
 
   /// Acepta el reto si hacía falta y marca hoy.
@@ -589,6 +600,7 @@ class GameState {
     'care': care,
     if (bedtime != null) 'bedtime': bedtime,
     'exams': exams,
+    'notes': notes,
     if (letter != null) 'letter': {'text': letter!.text, 'day': letter!.day},
     if (profile != null) 'profile': profile!.toJson(),
   };
@@ -621,6 +633,7 @@ class GameState {
       },
       bedtime: json['bedtime'] as String?,
       exams: Map<String, String>.from((json['exams'] ?? const {}) as Map),
+      notes: Map<String, String>.from((json['notes'] ?? const {}) as Map),
       letter: json['letter'] == null
           ? null
           : Letter(

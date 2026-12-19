@@ -175,7 +175,8 @@ class Cloud {
           ..remove('letter')
           ..remove('care')
           ..remove('bedtime')
-          ..remove('exams'),
+          ..remove('exams')
+          ..remove('notes'),
       },
     );
     final weekXp = game.completions

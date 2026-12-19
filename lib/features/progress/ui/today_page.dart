@@ -73,6 +73,8 @@ class TodayPage extends ConsumerWidget {
         ),
         const SizedBox(height: 18),
       ],
+      item(const DayCard()),
+      item(const SizedBox(height: 14)),
       item(const Hub()),
       item(const SizedBox(height: 12)),
       item(const StuckButton()),
