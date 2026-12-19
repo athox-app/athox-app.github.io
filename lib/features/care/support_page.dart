@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/luxe.dart';
 import '../../core/page.dart';
 import '../../core/theme.dart';
+import 'support_quiz.dart';
 
 /// Teléfonos gratuitos en España.
 const helplines = [
@@ -20,39 +21,6 @@ const helplines = [
     '900018018',
     'Acoso escolar',
     'Si se meten contigo o ves que le pasa a otra persona.',
-  ),
-];
-
-const _topics = [
-  (
-    'Todo me sale mal',
-    'Una mala época no dice quién eres. Elige una sola cosa pequeña para hoy: '
-        'ducharte, salir diez minutos o hacer una tarea. Mañana, otra.',
-  ),
-  (
-    'Se meten conmigo',
-    'No es culpa tuya. Guarda capturas, no respondas y cuéntaselo hoy a alguien '
-        'adulto, en casa o en el centro.',
-  ),
-  (
-    'Problemas en casa',
-    'No te toca arreglarlos. Habla con un familiar, un profesor o el orientador. '
-        'ANAR también escucha.',
-  ),
-  (
-    'He suspendido',
-    'Un suspenso es información. Mira qué falló, pide ayuda en clase y haz un '
-        'plan de poco cada día.',
-  ),
-  (
-    'No encajo',
-    'Manda un mensaje corto a alguien. Apúntate a algo con horario fijo: '
-        'deporte, música o un taller.',
-  ),
-  (
-    'Ansiedad',
-    'Suelta el aire más lento de lo que lo coges. Si se repite o no te deja '
-        'hacer tu vida, pide cita con un profesional.',
   ),
 ];
 
@@ -90,18 +58,19 @@ class SupportPage extends StatelessWidget {
         ),
       const SizedBox(height: 20),
       const Eyebrow('Qué puedo hacer', color: champagne),
-      for (final (title, body) in _topics)
-        ExpansionTile(
-          tilePadding: EdgeInsets.zero,
-          shape: const Border(),
-          title: Text(title),
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: 14),
-              child: Text(body, style: const TextStyle(color: athoxMuted)),
-            ),
-          ],
-        ),
+      const SizedBox(height: 10),
+      const Text(
+        'Seis preguntas sobre lo que te pasa y un plan para ti. No se guarda '
+        'ni sale de tu móvil.',
+        style: TextStyle(color: athoxMuted),
+      ),
+      const SizedBox(height: 14),
+      FilledButton(
+        onPressed: () => Navigator.of(
+          context,
+        ).push(MaterialPageRoute<void>(builder: (_) => const SupportQuiz())),
+        child: const Text('Cuéntame qué pasa'),
+      ),
     ],
   );
 }
