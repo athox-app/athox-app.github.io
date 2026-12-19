@@ -1,3 +1,4 @@
+import '../../../core/luxe.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -53,6 +54,20 @@ class ProfilePage extends ConsumerWidget {
               ],
             ),
           ),
+        ),
+        const SizedBox(height: 20),
+        const Eyebrow('Estilo de la app'),
+        const SizedBox(height: 10),
+        Segmented<bool>(
+          options: const [(false, 'Clásico'), (true, 'Cristal')],
+          value: game.glass,
+          onChanged: (on) => ref.read(gameProvider.notifier).setGlass(on),
+        ),
+        const SizedBox(height: 14),
+        OutlinedButton.icon(
+          onPressed: () => context.push('/account'),
+          icon: const Icon(CupertinoIcons.person_crop_circle),
+          label: const Text('Mi cuenta'),
         ),
         const SizedBox(height: 20),
         Appear(child: ProgressCard(game: game)),

@@ -121,6 +121,22 @@ void main() {
     );
   });
 
+  test('foco con tope, retos, muebles y ánimo que no se sube', () {
+    final day = DateTime(2026, 1, 1, 10);
+    var game = GameState(bonus: 100).focus(60, LifeStat.mind, day);
+    game = game.focus(90, LifeStat.mind, day.add(const Duration(hours: 1)));
+    expect(game.xp, GameState.focusCap);
+    game = game.checkChallenge('read', day).checkChallenge('read', day);
+    game = game.checkChallenge('read', day);
+    expect(game.challenges['read'], hasLength(1));
+    game = game.buy('room_bed').buy('room_bed').withMood(5, day);
+    expect(game.owned, ['room_bed']);
+    final copy = GameState.fromJson(game.toJson());
+    expect(copy.moods.values.single, 5);
+    expect(copy.challenges['read'], hasLength(1));
+    expect(game.restoredFrom(GameState()).moods, game.moods);
+  });
+
   test('el jefe solo recibe daño de la semana y recuerda los derrotados', () {
     final game = GameState(
       completions: [

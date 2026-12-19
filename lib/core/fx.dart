@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'theme.dart';
+import 'liquid.dart';
 
 /// Animaciones en bucle. Los tests las apagan para que `pumpAndSettle` termine.
 bool ambientMotion = true;
@@ -53,6 +54,15 @@ class AmbientBackground extends StatelessWidget {
     color: Colors.black,
     child: Stack(
       children: [
+        if (GlassScope.of(context))
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Loop(
+                duration: const Duration(seconds: 24),
+                builder: (_, t) => CustomPaint(painter: LiquidBlobs(t)),
+              ),
+            ),
+          ),
         Positioned.fill(
           child: RepaintBoundary(
             child: Loop(
@@ -201,7 +211,7 @@ class GlowCard extends StatelessWidget {
         padding: padding,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(17),
-          color: const Color(0xE60B0B0E),
+          color: GlassScope.dark(context, const Color(0xE60B0B0E)),
         ),
         child: child,
       ),
@@ -310,20 +320,22 @@ class Glass extends StatelessWidget {
   const Glass({super.key, required this.child});
   final Widget child;
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(28),
-    child: BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: const Color(0xB3111114),
+  Widget build(BuildContext context) => GlassScope.of(context)
+      ? Liquid(radius: 36, child: child)
+      : ClipRRect(
           borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: const Color(0x22FFFFFF)),
-        ),
-        child: child,
-      ),
-    ),
-  );
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: const Color(0xB3111114),
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(color: const Color(0x22FFFFFF)),
+              ),
+              child: child,
+            ),
+          ),
+        );
 }
 
 /// Explosión de rombos y «+XP» sobre un punto de la pantalla.

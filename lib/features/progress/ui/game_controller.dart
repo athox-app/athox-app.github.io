@@ -45,6 +45,20 @@ class GameController extends Notifier<GameState> {
     return prize;
   }
 
+  Future<int> focus(int minutes, LifeStat stat, DateTime now) async {
+    final before = state.xp;
+    await _commit((s) => s.focus(minutes, stat, now).synced());
+    return state.xp - before;
+  }
+
+  Future<void> buy(String id) => _commit((s) => s.buy(id));
+  Future<void> setGlass(bool on) => _commit((s) => s.withGlass(on));
+  Future<void> setMood(int mood, DateTime now) =>
+      _commit((s) => s.withMood(mood, now));
+  Future<void> checkChallenge(String id, DateTime now) =>
+      _commit((s) => s.checkChallenge(id, now));
+  Future<void> restore(GameState copy) =>
+      _commit((s) => s.restoredFrom(copy).synced());
   Future<void> setProfile(PlayerProfile profile, List<Mission> plan) =>
       _commit((s) => s.onboard(profile, plan));
   Future<void> redeem(String id) => _commit((s) => s.redeem(id));

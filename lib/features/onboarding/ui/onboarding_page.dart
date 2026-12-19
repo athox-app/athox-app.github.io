@@ -1,3 +1,5 @@
+import '../../social/account_page.dart';
+import '../../social/cloud.dart';
 import '../../../core/toast.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -278,6 +280,17 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
               ),
             ),
           ),
+          // Para quien cambia de móvil.
+          if (widget.onDone == null && ref.watch(cloudProvider) != null)
+            TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const AccountPage()),
+              ),
+              child: const Text(
+                'Ya tengo cuenta',
+                style: TextStyle(color: champagne),
+              ),
+            ),
         ],
       ),
     ),

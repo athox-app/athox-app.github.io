@@ -1,3 +1,10 @@
+import 'core/liquid.dart';
+import 'features/progress/ui/focus_page.dart';
+import 'features/progress/ui/room_page.dart';
+import 'features/progress/ui/mood_page.dart';
+import 'features/progress/ui/challenges_page.dart';
+import 'features/social/league_page.dart';
+import 'features/social/account_page.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -70,6 +77,12 @@ class _AthoxAppState extends State<AthoxApp> {
       GoRoute(path: '/wardrobe', builder: (_, _) => const WardrobePage()),
       GoRoute(path: '/boss', builder: (_, _) => const BossPage()),
       GoRoute(path: '/week', builder: (_, _) => const WeekPage()),
+      GoRoute(path: '/focus', builder: (_, _) => const FocusPage()),
+      GoRoute(path: '/room', builder: (_, _) => const RoomPage()),
+      GoRoute(path: '/mood', builder: (_, _) => const MoodPage()),
+      GoRoute(path: '/challenges', builder: (_, _) => const ChallengesPage()),
+      GoRoute(path: '/league', builder: (_, _) => const LeaguePage()),
+      GoRoute(path: '/account', builder: (_, _) => const AccountPage()),
       GoRoute(path: '/shop', builder: (_, _) => const ShopPage()),
     ],
   );
@@ -88,6 +101,12 @@ class _AthoxAppState extends State<AthoxApp> {
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     routerConfig: _router,
+    builder: (context, child) => Consumer(
+      builder: (context, ref, _) => GlassScope(
+        on: ref.watch(gameProvider.select((g) => g.glass)),
+        child: child!,
+      ),
+    ),
   );
 }
 

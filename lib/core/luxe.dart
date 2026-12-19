@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'brand.dart';
 import 'fx.dart';
 import 'theme.dart';
+import 'liquid.dart';
 
 const champagne = Color(0xFFE9D9B6);
 const hairline = Color(0x1FFFFFFF);
@@ -395,7 +396,7 @@ class Segmented<T> extends StatelessWidget {
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(99),
-        color: const Color(0xCC121217),
+        color: GlassScope.dark(context, const Color(0xCC121217)),
       ),
       child: Stack(
         children: [
@@ -444,7 +445,7 @@ class Segmented<T> extends StatelessWidget {
                           fit: BoxFit.scaleDown,
                           child: AnimatedDefaultTextStyle(
                             duration: const Duration(milliseconds: 250),
-                            style: TextStyle(
+                            style: DefaultTextStyle.of(context).style.copyWith(
                               fontSize: 14,
                               fontWeight: option == value
                                   ? FontWeight.w700

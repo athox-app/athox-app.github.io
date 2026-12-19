@@ -1,3 +1,4 @@
+import '../../../core/liquid.dart';
 import '../../../core/coin.dart';
 import '../../../core/toast.dart';
 import 'package:flutter/cupertino.dart';
@@ -151,7 +152,7 @@ class _ShopPageState extends ConsumerState<ShopPage> {
                         champagne.withValues(
                           alpha: game.coins < r.cost ? .05 : .22,
                         ),
-                        const Color(0xE60C0C11),
+                        GlassScope.dark(context),
                       ],
                       stops: const [0, .75],
                     ),

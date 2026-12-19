@@ -437,10 +437,14 @@ class CharacterPainter extends CustomPainter {
           ),
         );
       }
+      final iris = Color(look.of(Slot.eyes).color);
       canvas.drawOval(
         Rect.fromCenter(center: Offset(x, 2), width: 7, height: _l(3, 9)),
-        Paint()..color = ink,
+        Paint()..color = iris,
       );
+      if (iris != ink) {
+        canvas.drawCircle(Offset(x, 2), _l(1.2, 2), Paint()..color = ink);
+      }
       if (form > .5) {
         canvas.drawCircle(
           Offset(x + 1.3, 0),
@@ -457,6 +461,7 @@ class CharacterPainter extends CustomPainter {
         stroke(hair, 2.6),
       );
     }
+    _face(canvas, look.of(Slot.detail).id, look.of(Slot.beard).id, hair);
     // Boca: de mueca torcida a sonrisa
     canvas.drawPath(
       Path()
@@ -799,6 +804,60 @@ class CharacterPainter extends CustomPainter {
         }
       default:
         cap(_l(-12, -28));
+    }
+  }
+
+  void _face(Canvas canvas, String detail, String beard, Color hair) {
+    Paint dot(Color c) => Paint()..color = c;
+    for (final s in const [-1.0, 1.0]) {
+      if (detail == 'freckles') {
+        for (final o in const [Offset(15, 9), Offset(19, 12), Offset(13, 13)]) {
+          canvas.drawCircle(
+            Offset(o.dx * s, o.dy),
+            1.2,
+            dot(const Color(0xFFA86440)),
+          );
+        }
+      }
+      if (detail == 'blush') {
+        canvas.drawCircle(Offset(18 * s, 11), 5, dot(const Color(0x66FF5C7A)));
+      }
+    }
+    if (detail == 'mole') {
+      canvas.drawCircle(
+        const Offset(14, 14),
+        1.8,
+        dot(const Color(0xFF4A2A1A)),
+      );
+    }
+    final jaw = Path()
+      ..moveTo(-28, 8)
+      ..quadraticBezierTo(-22, 40, 0, 36)
+      ..quadraticBezierTo(22, 40, 28, 8)
+      ..quadraticBezierTo(16, 22, 9, 10)
+      ..quadraticBezierTo(0, 6, -9, 10)
+      ..quadraticBezierTo(-16, 22, -28, 8)
+      ..close();
+    switch (beard) {
+      case 'fullbeard':
+        canvas.drawPath(jaw, dot(hair));
+        canvas.drawOval(
+          const Rect.fromLTRB(-11, 9, 11, 24),
+          dot(Color(look.of(Slot.skin).color)),
+        );
+      case 'stubble':
+        canvas.drawPath(jaw, dot(hair.withValues(alpha: .35)));
+      case 'mustache':
+        canvas.drawPath(
+          Path()
+            ..moveTo(-13, 13)
+            ..quadraticBezierTo(-4, 2, 0, 9)
+            ..quadraticBezierTo(4, 2, 13, 13)
+            ..quadraticBezierTo(0, 9, -13, 13),
+          dot(hair),
+        );
+      case 'goatee':
+        canvas.drawOval(const Rect.fromLTRB(-7, 21, 7, 32), dot(hair));
     }
   }
 

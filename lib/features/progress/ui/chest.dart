@@ -1,3 +1,4 @@
+import '../../../core/liquid.dart';
 import '../../../core/coin.dart';
 import '../../../core/toast.dart';
 import 'dart:math' as math;
@@ -52,7 +53,7 @@ class ChestBanner extends StatelessWidget {
             gradient: LinearGradient(
               colors: [
                 accent.withValues(alpha: ready ? .34 : .09),
-                const Color(0xE60C0C11),
+                GlassScope.dark(context),
               ],
             ),
             boxShadow: [

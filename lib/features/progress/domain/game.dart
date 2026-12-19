@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import '../../missions/domain/mission.dart';
 import '../../onboarding/domain/profile.dart';
 import 'cosmetics.dart';
+import 'world.dart';
 
 class LevelProgress {
   const LevelProgress(this.level, this.earned, this.required);
@@ -97,7 +98,12 @@ class GameState {
     List<String> chests = const [],
     List<String> owned = const [],
     Map<String, String> look = const {},
-  }) : chests = List.unmodifiable(chests),
+    this.glass = false,
+    Map<String, int> moods = const {},
+    Map<String, List<String>> challenges = const {},
+  }) : moods = Map.unmodifiable(moods),
+       challenges = Map.unmodifiable(challenges),
+       chests = List.unmodifiable(chests),
        owned = List.unmodifiable(owned),
        look = Map.unmodifiable(look),
        missions = List.unmodifiable(missions),
@@ -113,6 +119,15 @@ class GameState {
   final int bonus;
   final List<String> chests, owned;
   final Map<String, String> look;
+
+  /// Estilo «Cristal».
+  final bool glass;
+
+  /// Día → ánimo del 1 al 5.
+  final Map<String, int> moods;
+
+  /// Reto → días cumplidos.
+  final Map<String, List<String>> challenges;
   static const freezeCost = 50;
 
   /// 1 moneda por cada 5 XP.
@@ -128,6 +143,9 @@ class GameState {
     List<String>? chests,
     List<String>? owned,
     Map<String, String>? look,
+    bool? glass,
+    Map<String, int>? moods,
+    Map<String, List<String>>? challenges,
   }) => GameState(
     missions: missions ?? this.missions,
     completions: completions ?? this.completions,
@@ -138,7 +156,62 @@ class GameState {
     chests: chests ?? this.chests,
     owned: owned ?? this.owned,
     look: look ?? this.look,
+    glass: glass ?? this.glass,
+    moods: moods ?? this.moods,
+    challenges: challenges ?? this.challenges,
   );
+
+  GameState withGlass(bool on) => _with(glass: on);
+  GameState withMood(int mood, DateTime now) =>
+      _with(moods: {...moods, dayKey(now): mood.clamp(1, 5)});
+
+  /// Restaura una copia sin perder el diario, que solo vive en este móvil.
+  GameState restoredFrom(GameState copy) => copy._with(moods: moods);
+
+  /// Acepta el reto si hacía falta y marca hoy.
+  GameState checkChallenge(String id, DateTime now) {
+    final days = challenges[id];
+    final today = dayKey(now);
+    if (days == null) return _with(challenges: {...challenges, id: const []});
+    if (days.contains(today) || days.length >= Challenge.days) return this;
+    return _with(
+      challenges: {
+        ...challenges,
+        id: [...days, today],
+      },
+    );
+  }
+
+  /// Máximo de XP al día por concentración, para que no se pueda inflar.
+  static const focusCap = 120;
+  GameState focus(int minutes, LifeStat stat, DateTime now) {
+    final today = dayKey(now);
+    final earned = completions
+        .where((c) => c.day == today && c.missionId.startsWith('focus:'))
+        .fold(0, (a, c) => a + c.xp);
+    final xp = math.min(minutes, focusCap - earned);
+    if (xp <= 0 || completions.any((c) => c.day.compareTo(today) > 0)) {
+      return this;
+    }
+    return _with(
+      completions: [
+        ...completions,
+        Completion(
+          missionId: 'focus:${now.microsecondsSinceEpoch}',
+          period: today,
+          day: today,
+          xp: xp,
+          stat: stat,
+        ),
+      ],
+    );
+  }
+
+  GameState buy(String id) {
+    final item = furniture.where((f) => f.id == id).firstOrNull;
+    if (item == null || owned.contains(id) || coins < item.price) return this;
+    return _with(owned: [...owned, id], spent: spent + item.price);
+  }
 
   /// Guarda el test y deja activas exactamente las misiones del plan. Las que
   /// ya existían conservan su id y su historial, aunque cambien de dificultad.
@@ -382,6 +455,9 @@ class GameState {
     'chests': chests,
     'owned': owned,
     'look': look,
+    'glass': glass,
+    'moods': moods,
+    'challenges': challenges,
     if (profile != null) 'profile': profile!.toJson(),
   };
   factory GameState.fromJson(Map<String, dynamic> json) {
@@ -400,6 +476,12 @@ class GameState {
       chests: ((json['chests'] ?? const []) as List).cast<String>(),
       owned: ((json['owned'] ?? const []) as List).cast<String>(),
       look: Map<String, String>.from((json['look'] ?? const {}) as Map),
+      glass: (json['glass'] ?? false) as bool,
+      moods: Map<String, int>.from((json['moods'] ?? const {}) as Map),
+      challenges: {
+        for (final e in ((json['challenges'] ?? const {}) as Map).entries)
+          e.key as String: (e.value as List).cast<String>(),
+      },
       profile: json['profile'] == null
           ? null
           : PlayerProfile.fromJson(

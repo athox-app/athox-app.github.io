@@ -94,6 +94,12 @@ void main() {
         '/boss',
         '/week',
         '/shop',
+        '/focus',
+        '/room',
+        '/mood',
+        '/challenges',
+        '/league',
+        '/account',
       ]) {
         route == '/missions' || route == '/profile'
             ? router.go(route)
@@ -101,6 +107,24 @@ void main() {
         await tester.pumpAndSettle();
         await shot(route.substring(1));
         if (router.canPop()) router.pop();
+        await tester.pumpAndSettle();
+      }
+
+      // El estilo cristal no rompe ninguna pantalla.
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(AppShell)),
+      );
+      container.read(gameProvider.notifier).setGlass(true);
+      for (final route in ['/', '/missions', '/profile']) {
+        router.go(route);
+        await tester.pumpAndSettle();
+        await shot('cristal-${route.length > 1 ? route.substring(1) : 'hoy'}');
+      }
+      for (final route in ['/challenges', '/shop']) {
+        router.push(route);
+        await tester.pumpAndSettle();
+        await shot('cristal-${route.substring(1)}');
+        router.pop();
         await tester.pumpAndSettle();
       }
 

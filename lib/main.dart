@@ -1,3 +1,4 @@
+import 'features/social/cloud.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -40,6 +41,7 @@ class _GateState extends ConsumerState<_Gate> with WidgetsBindingObserver {
       if (game.profile != null) {
         syncReminders(game);
         syncHomeWidget(game);
+        ref.read(cloudProvider)?.push(game);
       }
     }, fireImmediately: true);
   }
@@ -82,9 +84,12 @@ class Startup extends StatefulWidget {
 class _StartupState extends State<Startup> {
   late Future<GameRepository> _loading = _load();
   bool _introDone = false;
+  Cloud? _cloud;
   Future<GameRepository> _load() async {
     await Hive.initFlutter();
-    final repository = HiveGameRepository(await Hive.openBox<String>('athox'));
+    final box = await Hive.openBox<String>('athox');
+    final repository = HiveGameRepository(box);
+    _cloud = Cloud(box);
     // Validate before entering the app, never overwrite unreadable data.
     final game = repository.load();
     // Pone al día las misiones de quien ya hizo el test.
@@ -107,7 +112,10 @@ class _StartupState extends State<Startup> {
       }
       if (snapshot.hasData) {
         return ProviderScope(
-          overrides: [repositoryProvider.overrideWithValue(snapshot.data!)],
+          overrides: [
+            repositoryProvider.overrideWithValue(snapshot.data!),
+            cloudProvider.overrideWithValue(_cloud),
+          ],
           child: const _Gate(),
         );
       }

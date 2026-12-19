@@ -7,12 +7,28 @@ class Cosmetic {
   final int color;
 }
 
-enum Slot { hair, hairColor, skin, top, outfit, bottom, shoes, accessory, pet }
+enum Slot {
+  hair,
+  hairColor,
+  skin,
+  eyes,
+  beard,
+  detail,
+  top,
+  outfit,
+  bottom,
+  shoes,
+  accessory,
+  pet,
+}
 
 const slotLabels = {
   Slot.hair: 'Peinado',
   Slot.hairColor: 'Color de pelo',
   Slot.skin: 'Piel',
+  Slot.eyes: 'Ojos',
+  Slot.beard: 'Barba',
+  Slot.detail: 'Detalles',
   Slot.top: 'Parte de arriba',
   Slot.outfit: 'Color',
   Slot.bottom: 'Pantalón',
@@ -43,6 +59,20 @@ const cosmetics = [
   Cosmetic('skin2', Slot.skin, 'Media', 0, 0xFFF0C29B),
   Cosmetic('skin3', Slot.skin, 'Morena', 0, 0xFFC68A5E),
   Cosmetic('skin4', Slot.skin, 'Oscura', 0, 0xFF8A5636),
+  Cosmetic('eyes_dark', Slot.eyes, 'Oscuros', 0, 0xFF1C1410),
+  Cosmetic('eyes_brown', Slot.eyes, 'Miel', 0, 0xFF9A5B22),
+  Cosmetic('eyes_blue', Slot.eyes, 'Azules', 0, 0xFF2F7FD1),
+  Cosmetic('eyes_green', Slot.eyes, 'Verdes', 0, 0xFF2E9E63),
+  Cosmetic('eyes_grey', Slot.eyes, 'Grises', 0, 0xFF6F8190),
+  Cosmetic('nobeard', Slot.beard, 'Sin barba', 0),
+  Cosmetic('stubble', Slot.beard, 'De tres días', 0),
+  Cosmetic('mustache', Slot.beard, 'Bigote', 0),
+  Cosmetic('goatee', Slot.beard, 'Perilla', 0),
+  Cosmetic('fullbeard', Slot.beard, 'Completa', 0),
+  Cosmetic('clean', Slot.detail, 'Nada', 0),
+  Cosmetic('freckles', Slot.detail, 'Pecas', 0),
+  Cosmetic('blush', Slot.detail, 'Colorete', 0),
+  Cosmetic('mole', Slot.detail, 'Lunar', 0),
   Cosmetic('tee', Slot.top, 'Camiseta', 0),
   Cosmetic('hoodie', Slot.top, 'Sudadera oversize', 0),
   Cosmetic('jersey', Slot.top, 'Camiseta de fútbol', 90),

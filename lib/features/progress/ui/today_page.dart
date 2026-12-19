@@ -1,3 +1,4 @@
+import 'hub.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -72,6 +73,8 @@ class TodayPage extends ConsumerWidget {
         ),
         const SizedBox(height: 18),
       ],
+      item(const Hub()),
+      const SizedBox(height: 22),
       item(
         CharacterCard(
           xp: game.xp,

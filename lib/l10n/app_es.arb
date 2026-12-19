@@ -149,7 +149,7 @@
   "unlocked": "Desbloqueado",
   "locked": "Por descubrir",
   "privacyTitle": "Tu vida se queda contigo.",
-  "privacyBody": "Tus datos se guardan en este dispositivo. Sin cuentas, anuncios ni seguimiento. Si desinstalas la app o borras sus datos, perderás tu progreso. El sistema operativo puede incluirlos en sus copias de seguridad.",
+  "privacyBody": "Tus datos se guardan en este dispositivo. Sin anuncios ni seguimiento. La cuenta es opcional: si inicias sesión, se guarda en internet una copia de tu correo, tu nombre y tu progreso, y tus amigos ven tu nombre, personaje y XP semanal. El diario de ánimo nunca sale del móvil. Puedes borrar tu cuenta cuando quieras.",
   "rulesTitle": "Cómo funciona el progreso",
   "rulesBody": "Gana 25, 50 o 100 XP por misión según su esfuerzo. El nivel 1 necesita 100 XP; cada nivel siguiente pide 50 XP más. Tu racha cuenta los días seguidos con alguna misión completada y se mantiene si ayer avanzaste. Los XP y logros ganados se conservan siempre. Las misiones semanales se renuevan los lunes, según la fecha local del dispositivo.",
   "loadErrorTitle": "No hemos podido abrir tus datos",
