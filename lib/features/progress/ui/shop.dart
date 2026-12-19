@@ -49,15 +49,6 @@ class ShopPage extends ConsumerStatefulWidget {
 }
 
 class _ShopPageState extends ConsumerState<ShopPage> {
-  final _title = TextEditingController();
-  int _cost = 50;
-
-  @override
-  void dispose() {
-    _title.dispose();
-    super.dispose();
-  }
-
   Future<void> _guard(Future<void> Function() action) async {
     final l = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -89,71 +80,47 @@ class _ShopPageState extends ConsumerState<ShopPage> {
             ),
             Text(l.shopBody, style: const TextStyle(color: athoxMuted)),
             const SizedBox(height: 24),
-            for (final r in game.rewards)
-              Dismissible(
-                key: ValueKey(r.id),
-                onDismissed: (_) => _guard(() => notifier.removeReward(r.id)),
-                child: Container(
-                  decoration: const BoxDecoration(
-                    border: Border(bottom: BorderSide(color: hairline)),
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(r.title, style: text.titleMedium),
-                            Text(l.coins(r.cost), style: text.bodySmall),
-                          ],
-                        ),
+            for (final r in rewardCatalog)
+              Container(
+                decoration: const BoxDecoration(
+                  border: Border(bottom: BorderSide(color: hairline)),
+                ),
+                padding: const EdgeInsets.symmetric(vertical: 18),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(r.title, style: text.titleMedium),
+                          const SizedBox(height: 6),
+                          Eyebrow(l.coins(r.cost), color: champagne),
+                        ],
                       ),
-                      HoldButton(
+                    ),
+                    const SizedBox(width: 12),
+                    Opacity(
+                      opacity: game.coins < r.cost ? .35 : 1,
+                      child: HoldButton(
                         label: l.redeem,
                         onDone: game.coins < r.cost
                             ? null
-                            : () => _guard(() => notifier.redeem(r.id)),
+                            : () => _guard(() async {
+                                await notifier.redeem(r.id);
+                                if (!context.mounted) return;
+                                showBurst(
+                                  context,
+                                  MediaQuery.sizeOf(
+                                    context,
+                                  ).center(Offset.zero),
+                                  r.title,
+                                );
+                              }),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
-            const SizedBox(height: 24),
-            TextField(
-              controller: _title,
-              maxLength: 60,
-              decoration: InputDecoration(hintText: l.rewardHint),
-              onChanged: (_) => setState(() {}),
-            ),
-            Wrap(
-              spacing: 10,
-              children: [
-                for (final cost in [20, 50, 100, 250])
-                  ChoiceChip(
-                    label: Text(l.coins(cost)),
-                    selected: _cost == cost,
-                    onSelected: (_) => setState(() => _cost = cost),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: _title.text.trim().isEmpty
-                  ? null
-                  : () => _guard(() async {
-                      await notifier.addReward(
-                        Reward(
-                          '${DateTime.now().microsecondsSinceEpoch}',
-                          _title.text.trim(),
-                          _cost,
-                        ),
-                      );
-                      _title.clear();
-                      if (mounted) setState(() {});
-                    }),
-              child: Text(l.addReward),
-            ),
           ],
         ),
       ),

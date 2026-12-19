@@ -47,18 +47,16 @@ void main() {
   });
 
   test('monedas, canje y comodín de racha', () {
-    var game = GameState(
-      completions: [done('2026-12-17', 400, LifeStat.mind)],
-    ).addReward(const Reward('r', 'Series', 20));
+    var game = GameState(completions: [done('2026-12-17', 400, LifeStat.mind)]);
     expect(game.coins, 80);
     final now = DateTime(2026, 12, 19);
     expect(game.canFreeze(now), isTrue);
     game = game.freeze(now);
     expect(game.coins, 30);
     expect(game.streak(now).current, 2);
-    game = game.redeem('r');
+    game = game.redeem('social15');
     expect(game.coins, 10);
-    expect(game.redeem('r').coins, 10);
+    expect(game.redeem('social15').coins, 10);
     expect(GameState.fromJson(game.toJson()).coins, 10);
   });
 

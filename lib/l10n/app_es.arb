@@ -241,7 +241,7 @@
     }
   },
   "shopTitle": "Tus recompensas",
-  "shopBody": "Ganas 1 moneda por cada 5 XP. Gástalas en premios que tú decides. Desliza para borrar.",
+  "shopBody": "Ganas 1 moneda por cada 5 XP. Mantén pulsado para canjear.",
   "coins": "{value, plural, =1{1 moneda} other{{value} monedas}}",
   "@coins": {
     "placeholders": {
@@ -258,7 +258,5 @@
       }
     }
   },
-  "redeem": "Canjear",
-  "rewardHint": "Por ejemplo: 1 hora de series",
-  "addReward": "Añadir recompensa"
+  "redeem": "Canjear"
 }

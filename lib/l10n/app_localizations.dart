@@ -943,7 +943,7 @@ abstract class AppLocalizations {
   /// No description provided for @shopBody.
   ///
   /// In es, this message translates to:
-  /// **'Ganas 1 moneda por cada 5 XP. Gástalas en premios que tú decides. Desliza para borrar.'**
+  /// **'Ganas 1 moneda por cada 5 XP. Mantén pulsado para canjear.'**
   String get shopBody;
 
   /// No description provided for @coins.
@@ -963,18 +963,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Canjear'**
   String get redeem;
-
-  /// No description provided for @rewardHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Por ejemplo: 1 hora de series'**
-  String get rewardHint;
-
-  /// No description provided for @addReward.
-  ///
-  /// In es, this message translates to:
-  /// **'Añadir recompensa'**
-  String get addReward;
 }
 
 class _AppLocalizationsDelegate

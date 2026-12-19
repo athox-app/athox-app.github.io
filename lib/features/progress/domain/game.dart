@@ -65,32 +65,34 @@ enum BadgeId {
   boss,
 }
 
-/// Premio que define la propia persona y paga con monedas.
+/// Premio del catálogo de Athox; se paga con monedas.
 class Reward {
   const Reward(this.id, this.title, this.cost);
   final String id;
   final String title;
   final int cost;
-  Map<String, dynamic> toJson() => {'id': id, 'title': title, 'cost': cost};
-  factory Reward.fromJson(Map<String, dynamic> json) => Reward(
-    json['id'] as String,
-    json['title'] as String,
-    json['cost'] as int,
-  );
 }
+
+/// Catálogo fijo: lo decide la app, no cada persona.
+const rewardCatalog = [
+  Reward('social15', '15 min de redes sin culpa', 20),
+  Reward('episode', 'Un capítulo de tu serie', 40),
+  Reward('game30', '30 min de videojuegos', 50),
+  Reward('social60', '1 hora de redes libre', 80),
+  Reward('treat', 'Un capricho para comer', 100),
+  Reward('movie', 'Noche de película', 150),
+  Reward('dayoff', 'Una tarde libre entera', 300),
+];
 
 class GameState {
   GameState({
     List<Mission> missions = const [],
     List<Completion> completions = const [],
-    List<Reward> rewards = const [],
     List<String> frozen = const [],
     this.spent = 0,
   }) : missions = List.unmodifiable(missions),
        completions = List.unmodifiable(completions),
-       rewards = List.unmodifiable(rewards),
        frozen = List.unmodifiable(frozen);
-  final List<Reward> rewards;
 
   /// Días salvados con un comodín: cuentan para la racha, no dan XP.
   final List<String> frozen;
@@ -103,28 +105,17 @@ class GameState {
   GameState _with({
     List<Mission>? missions,
     List<Completion>? completions,
-    List<Reward>? rewards,
     List<String>? frozen,
     int? spent,
   }) => GameState(
     missions: missions ?? this.missions,
     completions: completions ?? this.completions,
-    rewards: rewards ?? this.rewards,
     frozen: frozen ?? this.frozen,
     spent: spent ?? this.spent,
   );
 
-  GameState addReward(Reward reward) {
-    if (reward.title.trim().isEmpty || reward.cost <= 0) {
-      throw ArgumentError('Invalid reward');
-    }
-    return _with(rewards: [...rewards, reward]);
-  }
-
-  GameState removeReward(String id) =>
-      _with(rewards: rewards.where((r) => r.id != id).toList());
   GameState redeem(String id) {
-    final reward = rewards.where((r) => r.id == id).firstOrNull;
+    final reward = rewardCatalog.where((r) => r.id == id).firstOrNull;
     if (reward == null || coins < reward.cost) return this;
     return _with(spent: spent + reward.cost);
   }
@@ -252,7 +243,6 @@ class GameState {
     'version': 1,
     'missions': missions.map((m) => m.toJson()).toList(),
     'completions': completions.map((c) => c.toJson()).toList(),
-    'rewards': rewards.map((r) => r.toJson()).toList(),
     'frozen': frozen,
     'spent': spent,
   };
@@ -266,9 +256,6 @@ class GameState {
           .map((c) => Completion.fromJson(Map<String, dynamic>.from(c as Map)))
           .toList(),
       // Claves nuevas: los datos guardados antes no las tienen.
-      rewards: ((json['rewards'] ?? const []) as List)
-          .map((r) => Reward.fromJson(Map<String, dynamic>.from(r as Map)))
-          .toList(),
       frozen: ((json['frozen'] ?? const []) as List).cast<String>(),
       spent: (json['spent'] ?? 0) as int,
     );

@@ -495,7 +495,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get shopBody =>
-      'Ganas 1 moneda por cada 5 XP. Gástalas en premios que tú decides. Desliza para borrar.';
+      'Ganas 1 moneda por cada 5 XP. Mantén pulsado para canjear.';
 
   @override
   String coins(int value) {
@@ -515,10 +515,4 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get redeem => 'Canjear';
-
-  @override
-  String get rewardHint => 'Por ejemplo: 1 hora de series';
-
-  @override
-  String get addReward => 'Añadir recompensa';
 }
