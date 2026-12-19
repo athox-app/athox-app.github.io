@@ -1,3 +1,5 @@
+import '../../../core/coin.dart';
+import '../../../core/toast.dart';
 import 'dart:math' as math;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -23,20 +25,20 @@ class _WardrobePageState extends ConsumerState<WardrobePage> {
   Future<void> _pick(Cosmetic c) async {
     final game = ref.read(gameProvider);
     if (!game.owns(c) && game.coins < c.price) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Te faltan ${c.price - game.coins} monedas')),
+      showToast(
+        Overlay.of(context, rootOverlay: true),
+        'Te faltan ${c.price - game.coins} monedas',
+        body: 'Cumple misiones y abre tu cofre.',
       );
       return;
     }
     HapticFeedback.mediumImpact();
     final bought = !game.owns(c);
-    final messenger = ScaffoldMessenger.of(context);
+    final overlay = Overlay.of(context, rootOverlay: true);
     try {
       await ref.read(gameProvider.notifier).wear(c.id);
     } catch (_) {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('No se ha podido guardar.')),
-      );
+      showToast(overlay, 'No se ha podido guardar.', tone: Tone.error);
       return;
     }
     if (bought && mounted) {
@@ -63,7 +65,7 @@ class _WardrobePageState extends ConsumerState<WardrobePage> {
               padding: const EdgeInsets.only(right: 20),
               child: Row(
                 children: [
-                  const Diamond(size: 14),
+                  const Coin(size: 24, spin: true),
                   Text(
                     ' ${game.coins}',
                     style: const TextStyle(color: champagne, fontSize: 18),
@@ -216,7 +218,7 @@ class _Item extends StatelessWidget {
                     color: athoxMuted,
                   ),
                   const SizedBox(width: 4),
-                  const Diamond(size: 8),
+                  const Coin(size: 13),
                   Text(
                     ' ${item.price}',
                     style: const TextStyle(color: champagne, fontSize: 12),

@@ -1,3 +1,4 @@
+import '../../../core/toast.dart';
 import 'dart:ui' as ui;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -23,7 +24,7 @@ class _WeekPageState extends ConsumerState<WeekPage> {
   final _card = GlobalKey();
 
   Future<void> _share() async {
-    final messenger = ScaffoldMessenger.of(context);
+    final overlay = Overlay.of(context, rootOverlay: true);
     try {
       final box = _card.currentContext!.findRenderObject()!;
       final image = await (box as RenderRepaintBoundary).toImage(pixelRatio: 3);
@@ -39,9 +40,7 @@ class _WeekPageState extends ConsumerState<WeekPage> {
         ),
       );
     } catch (_) {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('No se ha podido compartir.')),
-      );
+      showToast(overlay, 'No se ha podido compartir.', tone: Tone.error);
     }
   }
 

@@ -1,3 +1,4 @@
+import '../../../core/toast.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -25,12 +26,12 @@ class _MissionTileState extends ConsumerState<MissionTile> {
   Future<void> _run(Future<void> Function() action) async {
     if (_busy) return;
     final l = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
+    final overlay = Overlay.of(context, rootOverlay: true);
     setState(() => _busy = true);
     try {
       await action();
     } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(l.saveError)));
+      showToast(overlay, l.saveError, tone: Tone.error);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -38,8 +39,7 @@ class _MissionTileState extends ConsumerState<MissionTile> {
 
   Future<void> _complete() => _run(() async {
     final l = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final overlay = Overlay.of(context, rootOverlay: true).context;
+    final overlay = Overlay.of(context, rootOverlay: true);
     final box = context.findRenderObject()! as RenderBox;
     final at = box.localToGlobal(box.size.center(Offset.zero));
     // La tarjeta puede cambiar de lista al completarse: referencias previas.
@@ -50,17 +50,17 @@ class _MissionTileState extends ConsumerState<MissionTile> {
         .read(gameProvider.notifier)
         .complete(widget.mission.id, DateTime.now());
     if (container.read(gameProvider).completions.length == before) {
-      messenger.showSnackBar(SnackBar(content: Text(l.clockError)));
+      showToast(overlay, l.clockError, tone: Tone.error);
     } else if (overlay.mounted) {
-      showBurst(overlay, at, '+${widget.mission.difficulty.xp} XP');
+      showBurst(overlay.context, at, '+${widget.mission.difficulty.xp} XP');
       final after = container.read(gameProvider);
-      showCheer(overlay, formFor(after.xp), after.style);
+      showCheer(overlay.context, formFor(after.xp), after.style);
     }
   });
 
   Future<void> _undo() => _run(() async {
     HapticFeedback.selectionClick();
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    hideToast();
     await ref
         .read(gameProvider.notifier)
         .undo(widget.mission.id, DateTime.now());

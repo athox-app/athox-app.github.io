@@ -1,18 +1,35 @@
+import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import '../features/missions/domain/mission.dart';
+import '../features/progress/domain/cosmetics.dart';
 import '../features/progress/domain/extras.dart';
 import '../features/progress/domain/game.dart';
+import 'character.dart';
+import 'theme.dart';
 
 class Reminder {
-  const Reminder(this.at, this.title, this.body);
+  const Reminder(this.at, this.title, this.body, [this.form = 0]);
   final DateTime at;
   final String title, body;
+
+  /// Cómo estará tu personaje cuando llegue el aviso.
+  final double form;
 }
 
 /// Los avisos de la próxima semana. Se recalculan con cada cambio, así que el
 /// de la noche de hoy desaparece en cuanto se completa algo.
+const _mornings = [
+  'Tus misiones te esperan. Hoy se gana.',
+  'Un día más para parecerte a quien quieres ser.',
+  'Empieza por la más pequeña. Lo demás viene solo.',
+  'Tu cofre de hoy está cerrado. Ábrelo cumpliendo.',
+  'Nadie lo hará por ti. Y tú puedes.',
+  'Cinco minutos ya cuentan.',
+  'La versión de mañana se construye hoy.',
+];
+
 List<Reminder> remindersFor(GameState game, DateTime now) {
   final name = game.profile?.name ?? '';
   final hi = name.isEmpty ? '' : ', $name';
@@ -29,7 +46,8 @@ List<Reminder> remindersFor(GameState game, DateTime now) {
         Reminder(
           morning,
           'Buenos días$hi ◆',
-          'Tus misiones de hoy están listas.',
+          _mornings[(now.weekday + i) % _mornings.length],
+          decayedForm(game.xp, idle + i),
         ),
       );
     }
@@ -41,17 +59,20 @@ List<Reminder> remindersFor(GameState game, DateTime now) {
               evening,
               'Tu personaje está empeorando',
               'Lleva $away días sin ti. Una misión lo levanta.',
+              decayedForm(game.xp, away),
             )
           : i == 0 && streak > 0
           ? Reminder(
               evening,
               '🔥 No pierdas tu racha de $streak ${streak == 1 ? 'día' : 'días'}',
               'Te queda una misión para salvarla.',
+              decayedForm(game.xp, away),
             )
           : Reminder(
               evening,
               'Tu personaje te espera',
               'Cumple una misión antes de dormir.',
+              decayedForm(game.xp, away),
             ),
     );
   }
@@ -61,6 +82,21 @@ List<Reminder> remindersFor(GameState game, DateTime now) {
 final _plugin = FlutterLocalNotificationsPlugin();
 Future<bool>? _ready;
 Future<void> _queue = Future.value();
+
+/// El personaje en PNG para ponerlo en el aviso.
+Future<Uint8List> _portrait(double form, Look look) async {
+  final recorder = ui.PictureRecorder();
+  CharacterPainter(
+    form,
+    .2,
+    0,
+    look,
+  ).paint(ui.Canvas(recorder), const ui.Size(200, 260));
+  final image = await recorder.endRecording().toImage(200, 260);
+  final data = await image.toByteData(format: ui.ImageByteFormat.png);
+  image.dispose();
+  return data!.buffer.asUint8List();
+}
 
 Future<bool> _init() async {
   await _plugin.initialize(
@@ -83,19 +119,26 @@ Future<void> syncReminders(GameState game) => _queue = _queue.then((_) async {
     await (_ready ??= _init());
     await _plugin.cancelAll();
     for (final (i, r) in remindersFor(game, DateTime.now()).indexed) {
+      final portrait = await _portrait(r.form, game.style);
       await _plugin.zonedSchedule(
         id: i,
         title: r.title,
         body: r.body,
         // El instante es absoluto, no hace falta conocer la zona horaria.
         scheduledDate: tz.TZDateTime.from(r.at, tz.UTC),
-        notificationDetails: const NotificationDetails(
+        notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
             'athox.daily',
             'Recordatorios',
             channelDescription: 'Tus misiones y tu racha',
+            color: athoxPurple,
+            largeIcon: ByteArrayAndroidBitmap(portrait),
+            styleInformation: BigTextStyleInformation(
+              r.body,
+              summaryText: 'Tu mejor versión',
+            ),
           ),
-          iOS: DarwinNotificationDetails(),
+          iOS: const DarwinNotificationDetails(),
         ),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       );

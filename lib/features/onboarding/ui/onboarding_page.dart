@@ -1,3 +1,4 @@
+import '../../../core/toast.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -63,7 +64,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     if (_saving) return;
     setState(() => _saving = true);
     final l = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
+    final overlay = Overlay.of(context, rootOverlay: true);
     try {
       await ref
           .read(gameProvider.notifier)
@@ -74,7 +75,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       HapticFeedback.heavyImpact();
       widget.onDone?.call();
     } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(l.saveError)));
+      showToast(overlay, l.saveError, tone: Tone.error);
       if (mounted) setState(() => _saving = false);
     }
   }

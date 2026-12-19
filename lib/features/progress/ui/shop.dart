@@ -1,3 +1,5 @@
+import '../../../core/coin.dart';
+import '../../../core/toast.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -30,13 +32,49 @@ class ShopRow extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     return Column(
       children: [
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: const Icon(CupertinoIcons.gift, color: champagne),
-          title: Text(l.shopTitle),
-          subtitle: Text(l.coins(game.coins)),
-          trailing: const Icon(CupertinoIcons.chevron_right, size: 18),
-          onTap: () => context.push('/shop'),
+        Semantics(
+          button: true,
+          child: GestureDetector(
+            onTap: () => context.push('/shop'),
+            child: Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.fromLTRB(16, 12, 20, 12),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(99),
+                gradient: const LinearGradient(
+                  colors: [Color(0x33F2B93B), Color(0xE60C0C11)],
+                ),
+              ),
+              child: Row(
+                children: [
+                  const Coin(size: 46, spin: true),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l.coins(game.coins),
+                          style: const TextStyle(
+                            fontSize: 18,
+                            color: Color(0xFFFFE08A),
+                          ),
+                        ),
+                        Text(
+                          l.shopTitle,
+                          style: const TextStyle(
+                            color: athoxMuted,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(CupertinoIcons.chevron_right, size: 18),
+                ],
+              ),
+            ),
+          ),
         ),
         if (game.canFreeze(now))
           OutlinedButton.icon(
@@ -61,11 +99,11 @@ class ShopPage extends ConsumerStatefulWidget {
 class _ShopPageState extends ConsumerState<ShopPage> {
   Future<void> _guard(Future<void> Function() action) async {
     final l = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
+    final overlay = Overlay.of(context, rootOverlay: true);
     try {
       await action();
     } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(l.saveError)));
+      showToast(overlay, l.saveError, tone: Tone.error);
     }
   }
 
@@ -84,9 +122,19 @@ class _ShopPageState extends ConsumerState<ShopPage> {
           children: [
             Eyebrow(l.shopTitle, color: champagne),
             const SizedBox(height: 8),
-            CountUp(
-              game.coins,
-              style: const TextStyle(fontSize: 72, fontWeight: FontWeight.w100),
+            Row(
+              children: [
+                const Coin(size: 62, spin: true),
+                const SizedBox(width: 16),
+                CountUp(
+                  game.coins,
+                  style: const TextStyle(
+                    fontSize: 72,
+                    fontWeight: FontWeight.w100,
+                    color: Color(0xFFFFE08A),
+                  ),
+                ),
+              ],
             ),
             Text(l.shopBody, style: const TextStyle(color: athoxMuted)),
             const SizedBox(height: 24),
@@ -131,7 +179,7 @@ class _ShopPageState extends ConsumerState<ShopPage> {
                             const SizedBox(height: 4),
                             Row(
                               children: [
-                                const Diamond(),
+                                const Coin(size: 16),
                                 Text(
                                   ' ${r.cost}',
                                   style: const TextStyle(color: champagne),

@@ -77,11 +77,6 @@ ThemeData athoxTheme() {
       surfaceTintColor: Colors.transparent,
       iconTheme: WidgetStatePropertyAll(IconThemeData(color: Colors.white)),
     ),
-    snackBarTheme: const SnackBarThemeData(
-      backgroundColor: Colors.white,
-      contentTextStyle: TextStyle(color: Colors.black),
-      behavior: SnackBarBehavior.floating,
-    ),
     dividerTheme: const DividerThemeData(
       color: Color(0xFF28282C),
       thickness: 1,

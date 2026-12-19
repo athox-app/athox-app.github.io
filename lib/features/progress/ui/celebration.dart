@@ -159,8 +159,13 @@ class _Party extends CustomPainter {
       canvas.save();
       canvas.translate(p.dx, p.dy);
       canvas.rotate(t * 20 + i);
-      canvas.drawRect(
-        const Rect.fromLTWH(-4, -3, 8, 6),
+      canvas.drawPath(
+        Path()..addPolygon(const [
+          Offset(0, -6),
+          Offset(4, 0),
+          Offset(0, 6),
+          Offset(-4, 0),
+        ], true),
         Paint()..color = colors[i % 4].withValues(alpha: 1 - t),
       );
       canvas.restore();

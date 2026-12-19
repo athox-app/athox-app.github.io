@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'core/toast.dart';
 import 'core/brand.dart';
 import 'core/fx.dart';
 import 'core/labels.dart';
@@ -128,19 +129,15 @@ class _AppShellState extends ConsumerState<AppShell>
       HapticFeedback.mediumImpact();
       final fresh = after.badges.difference(before.badges);
       final badge = fresh.isNotEmpty;
-      if (badge) {
-        showBurst(
-          context,
-          MediaQuery.sizeOf(context).center(Offset.zero),
-          '🏅 ${l.badgeTitle(fresh.first)}',
-        );
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            '${l.reward(after.xp - before.xp)}${badge ? '\n${l.newBadge}' : ''}',
-          ),
-        ),
+      showToast(
+        Overlay.of(context, rootOverlay: true),
+        badge
+            ? 'Insignia: ${l.badgeTitle(fresh.first)}'
+            : l.reward(after.xp - before.xp),
+        body: badge
+            ? l.reward(after.xp - before.xp)
+            : 'Un paso más hacia tu mejor versión.',
+        tone: badge ? Tone.badge : Tone.reward,
       );
       if (after.level.level > before.level.level) {
         WidgetsBinding.instance.addPostFrameCallback((_) {

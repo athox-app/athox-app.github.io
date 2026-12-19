@@ -1,3 +1,5 @@
+import '../../../core/coin.dart';
+import '../../../core/toast.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -158,7 +160,7 @@ class _ChestOpeningState extends ConsumerState<ChestOpening>
     if (_taps < 3) return;
     _busy = true;
     final navigator = Navigator.of(context);
-    final messenger = ScaffoldMessenger.of(context);
+    final overlay = Overlay.of(context, rootOverlay: true);
     try {
       final prize = await ref
           .read(gameProvider.notifier)
@@ -169,9 +171,7 @@ class _ChestOpeningState extends ConsumerState<ChestOpening>
       HapticFeedback.heavyImpact();
       _open.forward();
     } catch (_) {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('No se ha podido abrir el cofre.')),
-      );
+      showToast(overlay, 'No se ha podido abrir el cofre.', tone: Tone.error);
       if (mounted) navigator.pop();
     }
   }
@@ -280,6 +280,8 @@ class _ChestOpeningState extends ConsumerState<ChestOpening>
                   color: color,
                 ),
               ),
+              const Coin(size: 40, spin: true),
+              const SizedBox(height: 8),
               const Eyebrow('monedas'),
               if (prize.bonus > 0)
                 Padding(
@@ -361,15 +363,7 @@ class _Rays extends CustomPainter {
           c +
           Offset(math.cos(a), math.sin(a)) * speed * t +
           Offset(0, 320 * t * t);
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: at,
-          width: 10 * math.cos(t * 12 + i).abs() + 2,
-          height: 10,
-        ),
-        Paint()
-          ..color = (i.isEven ? color : champagne).withValues(alpha: 1 - t),
-      );
+      paintCoin(canvas, at, 8 + (i % 3) * 2, t * 4 + i * .13, 1 - t * t);
     }
   }
 

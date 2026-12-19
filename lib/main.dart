@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'app.dart';
 import 'core/brand.dart';
+import 'core/fx.dart';
 import 'core/intro.dart';
 import 'core/reminders.dart';
 import 'core/theme.dart';
@@ -130,7 +131,17 @@ class _StartupState extends State<Startup> {
                         const AthoxLogo(size: 48),
                         const SizedBox(height: 32),
                         if (!snapshot.hasError)
-                          const CircularProgressIndicator()
+                          Loop(
+                            duration: const Duration(seconds: 2),
+                            builder: (_, t) => CustomPaint(
+                              size: const Size.square(64),
+                              painter: AthoxSymbol(
+                                outer: (t * 2).clamp(0, 1),
+                                inner: (t * 2 - .3).clamp(0, 1),
+                                diamond: (t * 2 - .7).clamp(0, 1),
+                              ),
+                            ),
+                          )
                         else ...[
                           Text(
                             l.loadErrorTitle,
