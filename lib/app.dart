@@ -1,4 +1,9 @@
 import 'core/liquid.dart';
+import 'features/progress/ui/streak_page.dart';
+import 'features/progress/ui/evolution_page.dart';
+import 'features/progress/ui/letter_page.dart';
+import 'features/progress/ui/wrapped_page.dart';
+import 'features/social/duels_page.dart';
 import 'features/progress/ui/focus_page.dart';
 import 'features/progress/ui/room_page.dart';
 import 'features/progress/ui/mood_page.dart';
@@ -83,6 +88,11 @@ class _AthoxAppState extends State<AthoxApp> {
       GoRoute(path: '/challenges', builder: (_, _) => const ChallengesPage()),
       GoRoute(path: '/league', builder: (_, _) => const LeaguePage()),
       GoRoute(path: '/account', builder: (_, _) => const AccountPage()),
+      GoRoute(path: '/streak', builder: (_, _) => const StreakPage()),
+      GoRoute(path: '/evolution', builder: (_, _) => const EvolutionPage()),
+      GoRoute(path: '/letter', builder: (_, _) => const LetterPage()),
+      GoRoute(path: '/wrapped', builder: (_, _) => const WrappedPage()),
+      GoRoute(path: '/duels', builder: (_, _) => const DuelsPage()),
       GoRoute(path: '/shop', builder: (_, _) => const ShopPage()),
     ],
   );
@@ -134,13 +144,23 @@ class _AppShellState extends ConsumerState<AppShell>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) ref.invalidate(clockProvider);
+    if (state != AppLifecycleState.resumed) return;
+    ref.invalidate(clockProvider);
+    ref.read(gameProvider.notifier).protect(DateTime.now());
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     ref.listen(gameProvider, (before, after) {
+      if (before != null && after.shieldsUsed > before.shieldsUsed) {
+        showToast(
+          Overlay.of(context, rootOverlay: true),
+          'Tu escudo ha salvado la racha',
+          body: 'Ayer quedó vacío. Hoy sigues.',
+          tone: Tone.badge,
+        );
+      }
       if (before == null ||
           after.completions.length <= before.completions.length) {
         return;

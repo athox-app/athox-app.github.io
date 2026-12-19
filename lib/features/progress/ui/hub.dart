@@ -4,6 +4,11 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 const _places = [
+  ('/streak', 'Racha', CupertinoIcons.bolt_fill, Color(0xFFE8590C)),
+  ('/evolution', 'Evolución', CupertinoIcons.arrow_up_right, Color(0xFF8A2BD9)),
+  ('/duels', 'Duelos', CupertinoIcons.shield_fill, Color(0xFF9B1C3C)),
+  ('/wrapped', 'Tu mes', CupertinoIcons.sparkles, Color(0xFFB8892E)),
+  ('/letter', 'Carta', CupertinoIcons.envelope_fill, Color(0xFF1F7A8C)),
   ('/focus', 'Foco', CupertinoIcons.timer, Color(0xFF5B16E8)),
   ('/room', 'Mi cuarto', CupertinoIcons.house_fill, Color(0xFFD9772F)),
   ('/mood', 'Ánimo', CupertinoIcons.smiley_fill, Color(0xFF0F8F6A)),

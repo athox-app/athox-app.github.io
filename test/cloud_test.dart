@@ -39,15 +39,16 @@ void main() {
     expect(cloud.signedIn, isTrue);
     final game = GameState(
       profile: const PlayerProfile(name: 'Ana'),
-    ).withMood(5, DateTime(2026, 1, 1));
+    ).withMood(5, DateTime(2026, 1, 1)).writeLetter('secreto', DateTime(2026));
 
     await cloud.push(game); // Sin vincular todavía: no sube nada.
     expect(sent, hasLength(1));
     await cloud.markLinked();
     await cloud.push(game);
     final save = sent.firstWhere((r) => r.url.path.endsWith('/saves'));
+    expect(save.body, isNot(contains('secreto')));
     expect((jsonDecode(save.body) as Map)['data'], isNot(contains('moods')));
-    expect(sent.last.url.path, endsWith('/players'));
+    expect(sent.last.url.path, endsWith('/rpc/duel_score'));
     await expectLater(cloud.addFriend('nope'), throwsA(isA<CloudError>()));
     await cloud.signOut();
     expect(cloud.signedIn, isFalse);

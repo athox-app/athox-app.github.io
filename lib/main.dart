@@ -93,7 +93,9 @@ class _StartupState extends State<Startup> {
     // Validate before entering the app, never overwrite unreadable data.
     final game = repository.load();
     // Pone al día las misiones de quien ya hizo el test.
-    if (game.profile != null) await repository.save(game.synced());
+    if (game.profile != null) {
+      await repository.save(game.synced().protect(DateTime.now()));
+    }
     return repository;
   }
 

@@ -30,7 +30,7 @@ class GameController extends Notifier<GameState> {
   }
 
   Future<void> complete(String id, DateTime now) =>
-      _commit((s) => s.complete(id, now).synced());
+      _commit((s) => s.protect(now).complete(id, now).synced());
   Future<void> undo(String id, DateTime now) =>
       _commit((s) => s.undo(id, now).synced());
   Future<void> add(Mission mission) => _commit((s) => s.add(mission));
@@ -51,6 +51,9 @@ class GameController extends Notifier<GameState> {
     return state.xp - before;
   }
 
+  Future<void> protect(DateTime now) => _commit((s) => s.protect(now));
+  Future<void> writeLetter(String text, DateTime now) =>
+      _commit((s) => s.writeLetter(text, now));
   Future<void> buy(String id) => _commit((s) => s.buy(id));
   Future<void> setGlass(bool on) => _commit((s) => s.withGlass(on));
   Future<void> setMood(int mood, DateTime now) =>

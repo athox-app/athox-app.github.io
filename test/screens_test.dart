@@ -100,6 +100,11 @@ void main() {
         '/challenges',
         '/league',
         '/account',
+        '/streak',
+        '/evolution',
+        '/letter',
+        '/wrapped',
+        '/duels',
       ]) {
         route == '/missions' || route == '/profile'
             ? router.go(route)

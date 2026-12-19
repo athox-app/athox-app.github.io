@@ -87,6 +87,19 @@ const rewardCatalog = [
   Reward('dayoff', 'Una tarde libre entera', 300),
 ];
 
+/// Carta al yo futuro: se abre a los 30 días.
+class Letter {
+  const Letter(this.text, this.day);
+  final String text, day;
+  static const days = 30;
+
+  /// Días que faltan para poder abrirla; cero si ya se puede.
+  int daysLeft(DateTime now) => math.max(
+    0,
+    days - civilDay(now).difference(DateTime.parse('${day}T00:00:00Z')).inDays,
+  );
+}
+
 class GameState {
   GameState({
     List<Mission> missions = const [],
@@ -101,6 +114,8 @@ class GameState {
     this.glass = false,
     Map<String, int> moods = const {},
     Map<String, List<String>> challenges = const {},
+    this.shieldsUsed = 0,
+    this.letter,
   }) : moods = Map.unmodifiable(moods),
        challenges = Map.unmodifiable(challenges),
        chests = List.unmodifiable(chests),
@@ -130,6 +145,56 @@ class GameState {
   final Map<String, List<String>> challenges;
   static const freezeCost = 50;
 
+  final int shieldsUsed;
+  final Letter? letter;
+
+  static const shieldEvery = 7;
+  static const maxShields = 3;
+
+  /// Se gana un escudo por cada 7 días seguidos.
+  int get shields {
+    final days = {
+      ...completions.map((c) => c.day),
+      ...frozen,
+    }.map((d) => DateTime.parse('${d}T00:00:00Z')).toList()..sort();
+    var earned = 0;
+    var run = 0;
+    DateTime? previous;
+    for (final d in days) {
+      run = previous != null && d.difference(previous).inDays == 1
+          ? run + 1
+          : 1;
+      if (run % shieldEvery == 0) earned++;
+      previous = d;
+    }
+    return (earned - shieldsUsed).clamp(0, maxShields);
+  }
+
+  /// Si ayer quedó vacío y había racha, un escudo lo salva solo.
+  GameState protect(DateTime now) {
+    if (shields == 0 || !_missedYesterday(now)) return this;
+    return _with(
+      frozen: [...frozen, _ago(now, 1)],
+      shieldsUsed: shieldsUsed + 1,
+    );
+  }
+
+  String _ago(DateTime now, int n) =>
+      dayKey(civilDay(now).subtract(Duration(days: n)));
+  bool _missedYesterday(DateTime now) {
+    final days = {...completions.map((c) => c.day), ...frozen};
+    return !days.contains(_ago(now, 1)) && days.contains(_ago(now, 2));
+  }
+
+  /// Escribe la carta; no se puede cambiar mientras siga sellada.
+  GameState writeLetter(String text, DateTime now) {
+    final clean = text.trim();
+    if (clean.isEmpty || (letter != null && letter!.daysLeft(now) > 0)) {
+      return this;
+    }
+    return _with(letter: Letter(clean, dayKey(now)));
+  }
+
   /// 1 moneda por cada 5 XP.
   int get coins => math.max(0, xp ~/ 5 + bonus - spent);
 
@@ -146,6 +211,8 @@ class GameState {
     bool? glass,
     Map<String, int>? moods,
     Map<String, List<String>>? challenges,
+    int? shieldsUsed,
+    Letter? letter,
   }) => GameState(
     missions: missions ?? this.missions,
     completions: completions ?? this.completions,
@@ -159,14 +226,18 @@ class GameState {
     glass: glass ?? this.glass,
     moods: moods ?? this.moods,
     challenges: challenges ?? this.challenges,
+    shieldsUsed: shieldsUsed ?? this.shieldsUsed,
+    letter: letter ?? this.letter,
   );
 
   GameState withGlass(bool on) => _with(glass: on);
   GameState withMood(int mood, DateTime now) =>
       _with(moods: {...moods, dayKey(now): mood.clamp(1, 5)});
 
-  /// Restaura una copia sin perder el diario, que solo vive en este móvil.
-  GameState restoredFrom(GameState copy) => copy._with(moods: moods);
+  /// Restaura una copia sin perder el diario ni la carta, que solo viven en
+  /// este móvil.
+  GameState restoredFrom(GameState copy) =>
+      copy._with(moods: moods, letter: letter);
 
   /// Acepta el reto si hacía falta y marca hoy.
   GameState checkChallenge(String id, DateTime now) {
@@ -327,13 +398,7 @@ class GameState {
   }
 
   /// Se puede salvar ayer si quedó vacío y anteayer había racha.
-  bool canFreeze(DateTime now) {
-    final days = {...completions.map((c) => c.day), ...frozen};
-    String ago(int n) => dayKey(civilDay(now).subtract(Duration(days: n)));
-    return coins >= freezeCost &&
-        !days.contains(ago(1)) &&
-        days.contains(ago(2));
-  }
+  bool canFreeze(DateTime now) => coins >= freezeCost && _missedYesterday(now);
 
   GameState freeze(DateTime now) => canFreeze(now)
       ? _with(
@@ -458,6 +523,8 @@ class GameState {
     'glass': glass,
     'moods': moods,
     'challenges': challenges,
+    'shieldsUsed': shieldsUsed,
+    if (letter != null) 'letter': {'text': letter!.text, 'day': letter!.day},
     if (profile != null) 'profile': profile!.toJson(),
   };
   factory GameState.fromJson(Map<String, dynamic> json) {
@@ -482,6 +549,13 @@ class GameState {
         for (final e in ((json['challenges'] ?? const {}) as Map).entries)
           e.key as String: (e.value as List).cast<String>(),
       },
+      shieldsUsed: (json['shieldsUsed'] ?? 0) as int,
+      letter: json['letter'] == null
+          ? null
+          : Letter(
+              (json['letter'] as Map)['text'] as String,
+              (json['letter'] as Map)['day'] as String,
+            ),
       profile: json['profile'] == null
           ? null
           : PlayerProfile.fromJson(

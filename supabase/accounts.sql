@@ -63,6 +63,53 @@ begin
   return true;
 end $$;
 
+-- Duelos: una fila por pareja y semana.
+create table if not exists public.duels (
+  a uuid not null references auth.users on delete cascade,
+  b uuid not null references auth.users on delete cascade,
+  week text not null,
+  a_xp int not null default 0 check (a_xp between 0 and 20000),
+  b_xp int not null default 0 check (b_xp between 0 and 20000),
+  primary key (a, b, week)
+);
+alter table public.duels enable row level security;
+drop policy if exists "mis duelos" on public.duels;
+create policy "mis duelos" on public.duels for select to authenticated
+  using (auth.uid() in (a, b));
+grant select on public.duels to authenticated;
+
+create or replace function public.start_duel(friend uuid, duel_week text)
+returns boolean language plpgsql security definer set search_path = '' as $$
+begin
+  if not exists (select 1 from public.friends f
+    where f.user_id = auth.uid() and f.friend_id = friend) then return false;
+  end if;
+  if exists (select 1 from public.duels d where d.week = duel_week
+    and ((d.a = auth.uid() and d.b = friend)
+      or (d.a = friend and d.b = auth.uid()))) then return true;
+  end if;
+  insert into public.duels (a, b, week, a_xp, b_xp)
+  select auth.uid(), friend, duel_week,
+    coalesce((select week_xp from public.players
+      where id = auth.uid() and week = duel_week), 0),
+    coalesce((select week_xp from public.players
+      where id = friend and week = duel_week), 0);
+  return true;
+end $$;
+
+create or replace function public.duel_score(duel_week text, xp int)
+returns void language sql security definer set search_path = '' as $$
+  update public.duels set
+    a_xp = case when a = auth.uid() then xp else a_xp end,
+    b_xp = case when b = auth.uid() then xp else b_xp end
+  where week = duel_week and auth.uid() in (a, b);
+$$;
+
+revoke all on function public.start_duel(uuid, text) from public, anon;
+revoke all on function public.duel_score(text, int) from public, anon;
+grant execute on function public.start_duel(uuid, text) to authenticated;
+grant execute on function public.duel_score(text, int) to authenticated;
+
 create or replace function public.delete_me()
 returns void language sql security definer set search_path = '' as $$
   delete from auth.users where id = auth.uid();

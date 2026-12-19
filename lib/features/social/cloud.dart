@@ -34,6 +34,12 @@ class Player {
   final Map<String, String> look;
 }
 
+class Duel {
+  const Duel(this.rival, this.week, this.mine, this.theirs);
+  final String rival, week;
+  final int mine, theirs;
+}
+
 class Cloud {
   Cloud(this.box, [http.Client? client]) : _http = client ?? http.Client();
   final Box<String> box;
@@ -150,8 +156,8 @@ class Cloud {
     );
   }
 
-  /// Sube la copia (sin el diario de ánimo, que no sale del móvil) y la ficha
-  /// que ven tus amigos.
+  /// Sube la copia (sin el diario ni la carta, que no salen del móvil) y la
+  /// ficha que ven tus amigos.
   Future<void> upload(GameState game) async {
     final token = await _token();
     const merge = {'Prefer': 'resolution=merge-duplicates'};
@@ -162,8 +168,16 @@ class Cloud {
       '/rest/v1/saves',
       token: token,
       extra: merge,
-      body: {'user_id': userId, 'data': game.toJson()..remove('moods')},
+      body: {
+        'user_id': userId,
+        'data': game.toJson()
+          ..remove('moods')
+          ..remove('letter'),
+      },
     );
+    final weekXp = game.completions
+        .where((c) => weekStart(DateTime.parse('${c.day}T00:00:00Z')) == week)
+        .fold(0, (a, c) => a + c.xp);
     await _send(
       'POST',
       '/rest/v1/players',
@@ -173,15 +187,62 @@ class Cloud {
         'id': userId,
         'name': game.profile?.name ?? '',
         'week': dayKey(week),
-        'week_xp': game.completions
-            .where(
-              (c) => weekStart(DateTime.parse('${c.day}T00:00:00Z')) == week,
-            )
-            .fold(0, (a, c) => a + c.xp),
+        'week_xp': weekXp,
         'form': decayedForm(game.xp, idleDays(game, now)),
         'look': game.look,
       },
     );
+    // Si los duelos aún no están en el servidor, la copia vale igual.
+    try {
+      await _send(
+        'POST',
+        '/rest/v1/rpc/duel_score',
+        token: token,
+        body: {'duel_week': dayKey(week), 'xp': weekXp},
+      );
+    } on CloudError catch (_) {}
+  }
+
+  /// Reta a un amigo a ver quién suma más XP esta semana.
+  Future<void> challenge(String friendId) async {
+    final made = await _send(
+      'POST',
+      '/rest/v1/rpc/start_duel',
+      token: await _token(),
+      body: {
+        'friend': friendId,
+        'duel_week': dayKey(weekStart(DateTime.now())),
+      },
+    );
+    if (made != true) throw const CloudError('Solo puedes retar a un amigo.');
+  }
+
+  /// Mis duelos, del más reciente al más antiguo.
+  Future<List<Duel>> duels() async {
+    final rows =
+        await _send(
+              'GET',
+              '/rest/v1/duels?select=*&order=week.desc&limit=30',
+              token: await _token(),
+            )
+            as List;
+    return [
+      for (final r in rows.cast<Map>())
+        if (r['a'] == userId)
+          Duel(
+            r['b'] as String,
+            r['week'] as String,
+            r['a_xp'] as int,
+            r['b_xp'] as int,
+          )
+        else
+          Duel(
+            r['a'] as String,
+            r['week'] as String,
+            r['b_xp'] as int,
+            r['a_xp'] as int,
+          ),
+    ];
   }
 
   /// Copia automática: si falla, se reintentará con el siguiente cambio.
