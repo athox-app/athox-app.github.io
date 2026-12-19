@@ -5,6 +5,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'app.dart';
 import 'core/brand.dart';
 import 'core/intro.dart';
+import 'core/reminders.dart';
 import 'core/theme.dart';
 import 'features/progress/data/game_repository.dart';
 import 'features/progress/ui/game_controller.dart';
@@ -23,10 +24,38 @@ void main() {
   runApp(const Startup());
 }
 
-class _Gate extends ConsumerWidget {
+class _Gate extends ConsumerStatefulWidget {
   const _Gate();
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_Gate> createState() => _GateState();
+}
+
+class _GateState extends ConsumerState<_Gate> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    ref.listenManual(gameProvider, (_, game) {
+      if (game.profile != null) syncReminders(game);
+    }, fireImmediately: true);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final game = ref.read(gameProvider);
+    if (state == AppLifecycleState.resumed && game.profile != null) {
+      syncReminders(game);
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final ready = ref.watch(gameProvider.select((g) => g.profile != null));
     if (ready) return const AthoxApp();
     return MaterialApp(

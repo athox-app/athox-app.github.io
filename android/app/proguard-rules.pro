@@ -1,0 +1,4 @@
+-keepattributes Signature, *Annotation*
+-keep class com.dexterous.** { *; }
+-keep class * extends com.google.gson.reflect.TypeToken
+-keep,allowobfuscation,allowshrinking class com.google.gson.reflect.TypeToken

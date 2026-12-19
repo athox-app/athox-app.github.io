@@ -68,7 +68,7 @@ class TodayPage extends ConsumerWidget {
         ),
         const SizedBox(height: 18),
       ],
-      item(CharacterCard(xp: game.xp)),
+      item(CharacterCard(xp: game.xp, idle: idleDays(game, now))),
       const SizedBox(height: 18),
       item(ProgressCard(game: game)),
       const SizedBox(height: 30),

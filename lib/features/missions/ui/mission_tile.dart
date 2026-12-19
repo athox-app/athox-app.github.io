@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/character.dart';
 import '../../../core/fx.dart';
 import '../../../core/labels.dart';
 import '../../../core/luxe.dart';
@@ -52,6 +53,7 @@ class _MissionTileState extends ConsumerState<MissionTile> {
       messenger.showSnackBar(SnackBar(content: Text(l.clockError)));
     } else if (overlay.mounted) {
       showBurst(overlay, at, '+${widget.mission.difficulty.xp} XP');
+      showCheer(overlay, formFor(container.read(gameProvider).xp));
     }
   });
 

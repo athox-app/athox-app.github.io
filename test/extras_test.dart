@@ -1,3 +1,5 @@
+import 'package:athox/core/reminders.dart';
+import 'game_test.dart' show mission;
 import 'package:athox/features/missions/domain/mission.dart';
 import 'package:athox/features/onboarding/domain/profile.dart';
 import 'package:athox/features/progress/domain/extras.dart';
@@ -76,6 +78,20 @@ void main() {
     final game = GameState().onboard(profile, missions);
     expect(game.onboard(profile, missions).missions.length, plan.length);
     expect(GameState.fromJson(game.toJson()).profile!.name, 'Ana');
+  });
+
+  test('el abandono pasa factura y los avisos lo dicen', () {
+    final game = GameState(
+      missions: [mission()],
+    ).complete('a', DateTime(2026, 1, 1, 10));
+    final now = DateTime(2026, 1, 5, 10);
+    expect(idleDays(game, DateTime(2026, 1, 2)), 0);
+    expect(idleDays(game, now), 3);
+    final later = remindersFor(game, now);
+    expect(later.every((r) => r.at.isAfter(now)), isTrue);
+    expect(later.first.title, 'Tu personaje está empeorando');
+    final done = remindersFor(game, DateTime(2026, 1, 1, 12));
+    expect(done.first.at.day, 2);
   });
 
   test('el jefe solo recibe daño de la semana y recuerda los derrotados', () {

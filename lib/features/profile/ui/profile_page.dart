@@ -8,6 +8,7 @@ import '../../../core/labels.dart';
 import '../../../core/theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../missions/domain/mission.dart';
+import '../../progress/domain/extras.dart';
 import '../../progress/domain/game.dart';
 import '../../progress/ui/game_controller.dart';
 import '../../progress/ui/progress_card.dart';
@@ -29,7 +30,9 @@ class ProfilePage extends ConsumerWidget {
         const SizedBox(height: 8),
         Text(l.profileSubtitle, style: const TextStyle(color: athoxMuted)),
         const SizedBox(height: 28),
-        Appear(child: CharacterCard(xp: game.xp)),
+        Appear(
+          child: CharacterCard(xp: game.xp, idle: idleDays(game, now)),
+        ),
         const SizedBox(height: 20),
         Appear(child: ProgressCard(game: game)),
         const SizedBox(height: 16),

@@ -12,6 +12,8 @@ const _fullXp = 2700;
 /// La raíz hace que las primeras misiones ya se noten.
 double formFor(int xp) => math.sqrt((xp / _fullXp).clamp(0, 1));
 
+double decayedForm(int xp, int idle) => (formFor(xp) - .12 * idle).clamp(0, 1);
+
 const _stages = [
   (0.0, 'Hecho polvo', 'Todos empezamos así. Una misión y empieza a cambiar.'),
   (.15, 'Despertando', 'Ya levanta la cabeza. Sigue.'),
@@ -25,11 +27,11 @@ const _stages = [
 
 /// El personaje con su estado y lo que falta para la siguiente forma.
 class CharacterCard extends StatelessWidget {
-  const CharacterCard({super.key, required this.xp});
-  final int xp;
+  const CharacterCard({super.key, required this.xp, this.idle = 0});
+  final int xp, idle;
   @override
   Widget build(BuildContext context) {
-    final form = formFor(xp);
+    final form = decayedForm(xp, idle);
     final stage = stageFor(form);
     final next = _stages.where((s) => s.$1 > form).firstOrNull;
     final fraction = next == null
@@ -46,7 +48,10 @@ class CharacterCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            stage.$3,
+            idle > 0 && xp > 0
+                ? 'Te ha echado de menos: $idle ${idle == 1 ? 'día' : 'días'} sin '
+                      'misiones. Cumple una y se levanta.'
+                : stage.$3,
             textAlign: TextAlign.center,
             style: const TextStyle(color: athoxMuted),
           ),
@@ -121,8 +126,11 @@ class _CharacterState extends State<Character>
 /// Dibujado en un lienzo de 200×260. Todo se interpola con [form]: postura,
 /// color, cara, ropa y aura.
 class CharacterPainter extends CustomPainter {
-  const CharacterPainter(this.form, [this.time = 0]);
+  const CharacterPainter(this.form, [this.time = 0, this.joy = 0]);
   final double form, time;
+
+  /// 0 quieto, 1 brazos arriba y sonrisa de celebración.
+  final double joy;
 
   double _l(double bad, double good) => lerpDouble(bad, good, form)!;
   Color _c(int bad, int good) => Color.lerp(Color(bad), Color(good), form)!;
@@ -138,8 +146,16 @@ class CharacterPainter extends CustomPainter {
     final head = Offset(_l(62, 100), _l(116, 54) - breath);
     final leftShoulder = neck + Offset(_l(-14, -30), _l(20, 8));
     final rightShoulder = neck + Offset(_l(20, 30), _l(6, 8));
-    final leftHand = Offset(_l(62, 52), _l(208, 150));
-    final rightHand = Offset(_l(116, 148), _l(212, 150));
+    final leftHand = Offset.lerp(
+      Offset(_l(62, 52), _l(208, 150)),
+      leftShoulder + const Offset(-34, -52),
+      joy,
+    )!;
+    final rightHand = Offset.lerp(
+      Offset(_l(116, 148), _l(212, 150)),
+      rightShoulder + const Offset(34, -52),
+      joy,
+    )!;
     final leftFoot = Offset(_l(96, 74), 238);
     final rightFoot = Offset(_l(114, 126), 238);
 
@@ -345,7 +361,7 @@ class CharacterPainter extends CustomPainter {
     canvas.drawPath(
       Path()
         ..moveTo(-10, _l(19, 12))
-        ..quadraticBezierTo(0, _l(9, 26), 10, _l(16, 12)),
+        ..quadraticBezierTo(0, lerpDouble(_l(9, 26), 30, joy)!, 10, _l(16, 12)),
       stroke(ink, 2.8),
     );
     // Corona de leyenda
@@ -366,7 +382,7 @@ class CharacterPainter extends CustomPainter {
     canvas.restore();
 
     // Nubecita gris encima mientras está mal
-    if (form < .2) {
+    if (form < .2 && joy == 0) {
       final alpha = 1 - form / .2;
       final at = Offset(128 + math.sin(time * math.pi * 2) * 5, 56);
       final cloud = Paint()
@@ -393,5 +409,48 @@ class CharacterPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(CharacterPainter old) =>
-      old.form != form || old.time != time;
+      old.form != form || old.time != time || old.joy != joy;
+}
+
+/// El personaje asoma, salta con los brazos arriba y se va.
+void showCheer(BuildContext context, double form) {
+  if (MediaQuery.disableAnimationsOf(context)) return;
+  final overlay = Overlay.of(context, rootOverlay: true);
+  late final OverlayEntry entry;
+  entry = OverlayEntry(
+    builder: (_) => IgnorePointer(
+      child: ExcludeSemantics(
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 2200),
+          onEnd: () => entry.remove(),
+          builder: (_, t, _) {
+            final enter = Curves.easeOutBack.transform((t * 4).clamp(0, 1));
+            final leave = Curves.easeInCubic.transform(
+              ((t - .8) * 5).clamp(0, 1),
+            );
+            final jump = math.sin(((t - .2) / .6).clamp(0, 1) * math.pi * 2);
+            return Align(
+              alignment: Alignment.bottomRight,
+              child: Transform.translate(
+                offset: Offset(0, 260 * (1 - enter + leave) - 40 * jump.abs()),
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 12, bottom: 90),
+                  child: CustomPaint(
+                    size: const Size(150, 195),
+                    painter: CharacterPainter(
+                      form,
+                      t,
+                      math.sin((t * 1.4).clamp(0, 1) * math.pi).clamp(0, 1),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    ),
+  );
+  overlay.insert(entry);
 }

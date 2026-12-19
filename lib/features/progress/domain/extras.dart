@@ -21,6 +21,15 @@ LifeClass? classFor(GameState game) {
 
 /// Jefe semanal: cada XP ganado de lunes a domingo le quita vida.
 /// Se calcula a partir del historial, así que no hay que guardar nada nuevo.
+/// Días enteros sin cumplir nada antes de hoy. Sin historial, cero.
+int idleDays(GameState game, DateTime now) {
+  final days = [...game.completions.map((c) => c.day), ...game.frozen]..sort();
+  if (days.isEmpty) return 0;
+  final last = DateTime.parse('${days.last}T00:00:00Z');
+  final gap = civilDay(now).difference(last).inDays - 1;
+  return gap < 0 ? 0 : gap;
+}
+
 class WeeklyBoss {
   const WeeklyBoss(this.index, this.damage, this.defeated, this.daysLeft);
   static const hp = 300;
