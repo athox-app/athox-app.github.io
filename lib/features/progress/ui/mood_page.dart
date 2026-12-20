@@ -137,7 +137,7 @@ class MoodPage extends ConsumerWidget {
                 average == null
                     ? 'Marca cómo estás y aquí verás tu mes.'
                     : 'Tu mes va ${_moods[average - 1].$1.toLowerCase()}: '
-                          '${marked.length} días anotados.',
+                          '${marked.length} ${marked.length == 1 ? 'día anotado' : 'días anotados'}.',
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: athoxMuted),
               ),

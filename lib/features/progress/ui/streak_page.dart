@@ -56,7 +56,7 @@ class StreakPage extends ConsumerWidget {
           streak.current == 0
               ? 'Cumple una misión hoy y enciéndela.'
               : alive
-              ? 'Hoy ya está a salvo. Récord: ${streak.best} días.'
+              ? 'Hoy ya está a salvo. Récord: ${streak.best} ${streak.best == 1 ? 'día' : 'días'}.'
               : 'Cumple algo antes de medianoche o se apaga.',
           textAlign: TextAlign.center,
           style: TextStyle(color: alive ? athoxMuted : champagne),

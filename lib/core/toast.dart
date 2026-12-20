@@ -9,7 +9,9 @@ enum Tone { reward, badge, info, error }
 OverlayEntry? _current;
 
 void hideToast() {
-  if (_current?.mounted ?? false) _current!.remove();
+  // Aunque aún no se haya dibujado: si no, con dos seguidos el primero se
+  // quedaba pegado para siempre.
+  _current?.remove();
   _current = null;
 }
 

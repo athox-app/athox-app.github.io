@@ -91,7 +91,12 @@ class EvolutionPage extends ConsumerWidget {
                       athoxMuted,
                     ),
                     const SizedBox(width: 8),
-                    side('Día $since', form, game.style, champagne),
+                    side(
+                      since == 1 ? 'Hoy' : 'Día $since',
+                      form,
+                      game.style,
+                      champagne,
+                    ),
                   ],
                 ),
                 const SizedBox(height: 20),

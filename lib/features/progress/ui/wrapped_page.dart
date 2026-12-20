@@ -21,6 +21,8 @@ const _weekdays = [
   'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo', //
 ];
 
+String _count(int n, String one, String many) => '$n ${n == 1 ? one : many}';
+
 /// Tu mes contado en tarjetas que se pasan con el dedo.
 class WrappedPage extends ConsumerStatefulWidget {
   const WrappedPage({super.key});
@@ -145,7 +147,9 @@ class _WrappedPageState extends ConsumerState<WrappedPage> {
                 ),
               ),
               Text(
-                '${recap.missions} misiones · ${recap.activeDays} días · ${recap.chests} cofres',
+                '${_count(recap.missions, 'misión', 'misiones')} · '
+                '${_count(recap.activeDays, 'día', 'días')} · '
+                '${_count(recap.chests, 'cofre', 'cofres')}',
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: athoxMuted),
               ),

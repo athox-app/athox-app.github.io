@@ -35,7 +35,7 @@ const challengeCatalog = [
   ),
   Challenge(
     'move',
-    'Muévete 30',
+    'Muévete cada día',
     'Al menos 20 minutos de movimiento.',
     'Imparable',
   ),

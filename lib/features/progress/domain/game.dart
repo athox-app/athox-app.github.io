@@ -485,9 +485,11 @@ class GameState {
   final List<Mission> missions;
   final List<Completion> completions;
 
-  /// Solo misiones de verdad, sin foco ni cuidados.
-  Iterable<Completion> get missionDone =>
-      completions.where((c) => !c.missionId.contains(':'));
+  /// Solo misiones de verdad, sin foco ni cuidados. Las del test llevan el
+  /// prefijo «plan:», así que no vale con buscar los dos puntos.
+  static bool isMission(Completion c) =>
+      !c.missionId.startsWith('care:') && !c.missionId.startsWith('focus:');
+  Iterable<Completion> get missionDone => completions.where(isMission);
   int get xp => completions.fold(0, (total, c) => total + c.xp);
   LevelProgress get level => LevelProgress.fromXp(xp);
   int statXp(LifeStat stat) => completions

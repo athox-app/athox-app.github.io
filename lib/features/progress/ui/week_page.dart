@@ -11,6 +11,7 @@ import '../../../core/fx.dart';
 import '../../../core/luxe.dart';
 import '../../missions/domain/mission.dart';
 import '../domain/extras.dart';
+import '../domain/game.dart';
 import 'game_controller.dart';
 
 /// Tu semana en una tarjeta que se puede compartir.
@@ -123,7 +124,7 @@ class _WeekPageState extends ConsumerState<WeekPage> {
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
                             figure(
-                              '${done.where((c) => !c.missionId.contains(':')).length}',
+                              '${done.where(GameState.isMission).length}',
                               'misiones',
                             ),
                             figure('${done.fold(0, (a, c) => a + c.xp)}', 'XP'),

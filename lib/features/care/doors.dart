@@ -22,7 +22,7 @@ const doors = {
     (
       '/workouts',
       'Entrenos',
-      'De 7 a 12 minutos, sin material',
+      'De 7 a 9 minutos, sin material',
       CupertinoIcons.bolt_fill,
     ),
     (
