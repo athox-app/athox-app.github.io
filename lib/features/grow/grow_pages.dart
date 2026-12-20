@@ -65,6 +65,11 @@ class DayPage extends ConsumerWidget {
                     Eyebrow(task.kind, color: champagne),
                     const SizedBox(height: 8),
                     Text(task.title, style: const TextStyle(fontSize: 19)),
+                    if (task.why.isNotEmpty)
+                      Text(
+                        task.why,
+                        style: const TextStyle(color: athoxMuted, fontSize: 13),
+                      ),
                     const SizedBox(height: 14),
                     FilledButton(
                       onPressed: task.done
@@ -88,7 +93,7 @@ class DayPage extends ConsumerWidget {
           ),
         const SizedBox(height: 4),
         const Text(
-          'Cambia según cómo duermas y cómo te sientas.',
+          'Sale de tu test y cambia según cómo duermas y cómo te sientas.',
           textAlign: TextAlign.center,
           style: TextStyle(color: athoxMuted, fontSize: 13),
         ),

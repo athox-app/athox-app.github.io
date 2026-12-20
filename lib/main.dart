@@ -13,6 +13,7 @@ import 'core/widget_sync.dart';
 import 'features/progress/data/game_repository.dart';
 import 'features/progress/ui/game_controller.dart';
 import 'features/onboarding/ui/onboarding_page.dart';
+import 'features/onboarding/ui/tour_page.dart';
 import 'l10n/app_localizations.dart';
 
 void main() {
@@ -63,14 +64,23 @@ class _GateState extends ConsumerState<_Gate> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final ready = ref.watch(gameProvider.select((g) => g.profile != null));
-    if (ready) return const AthoxApp();
+    final toured = ref.watch(
+      gameProvider.select((g) => g.note('tour').isNotEmpty),
+    );
+    if (ready && toured) return const AthoxApp();
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: athoxTheme(),
       locale: const Locale('es'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: const OnboardingPage(),
+      home: ready
+          ? TourPage(
+              onDone: () => ref
+                  .read(gameProvider.notifier)
+                  .apply((g) => g.setNote('tour', 'done')),
+            )
+          : const OnboardingPage(),
     );
   }
 }
