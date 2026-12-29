@@ -38,6 +38,8 @@ List<Reminder> remindersFor(GameState game, DateTime now) {
   final streak = game.streak(now).current;
   final idle = idleDays(game, now);
   final list = <Reminder>[];
+  // Quien pidió trato suave, o va con el depósito bajo, no recibe amenazas.
+  final gentle = game.profile?.tone == 'soft' || (game.profile?.soft ?? false);
   for (var i = 0; i < 7; i++) {
     final morning = DateTime(
       now.year,
@@ -63,7 +65,14 @@ List<Reminder> remindersFor(GameState game, DateTime now) {
     if (!evening.isAfter(now) || (i == 0 && doneToday)) continue;
     final away = idle + i;
     list.add(
-      away >= 2
+      gentle && away >= 2
+          ? Reminder(
+              evening,
+              'Aquí sigues siendo bienvenido$hi',
+              'Sin prisa. Una misión pequeña y listo.',
+              decayedForm(game.xp, away),
+            )
+          : away >= 2
           ? Reminder(
               evening,
               'Tu personaje está empeorando',
@@ -74,7 +83,9 @@ List<Reminder> remindersFor(GameState game, DateTime now) {
           ? Reminder(
               evening,
               '🔥 No pierdas tu racha de $streak ${streak == 1 ? 'día' : 'días'}',
-              'Te queda una misión para salvarla.',
+              gentle
+                  ? 'Con una misión pequeña la mantienes.'
+                  : 'Te queda una misión para salvarla.',
               decayedForm(game.xp, away),
             )
           : Reminder(

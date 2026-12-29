@@ -78,6 +78,31 @@ class TodayPage extends ConsumerWidget {
       item(const Hub()),
       item(const SizedBox(height: 12)),
       item(const StuckButton()),
+      if (game.profile?.soft ?? false) ...[
+        item(const SizedBox(height: 12)),
+        item(
+          GlowCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Te noto con poca energía',
+                  style: TextStyle(fontSize: 17),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Hoy basta con poco. Y si pesa demasiado, hablar con alguien ayuda.',
+                  style: TextStyle(color: athoxMuted),
+                ),
+                TextButton(
+                  onPressed: () => context.push('/support'),
+                  child: const Text('Ver apoyo'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
       const SizedBox(height: 22),
       item(
         CharacterCard(

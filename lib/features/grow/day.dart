@@ -105,7 +105,9 @@ List<_Idea> _ideas(List<_Idea?> wanted, List<_Idea> filler) {
 List<DayTask> dayPlan(GameState game, DateTime now) {
   final mood = game.moods[dayKey(now)];
   final soft =
-      game.careOf(now, 'sleep') == 'mal' || (mood != null && mood <= 2);
+      game.careOf(now, 'sleep') == 'mal' ||
+      (mood != null && mood <= 2) ||
+      (game.profile?.soft ?? false);
   final day = civilDay(now).difference(DateTime.utc(2024)).inDays;
   final profile = game.profile;
   final likes = {...?profile?.interests};
@@ -114,6 +116,16 @@ List<DayTask> dayPlan(GameState game, DateTime now) {
 
   final body = _ideas(
     [
+      profile?.goal == 'fit'
+          ? _because(_workout, 'Quieres estar en forma')
+          : null,
+      profile?.goal == 'sleep'
+          ? _because(_sleep, 'Quieres descansar mejor')
+          : null,
+      profile?.sleep == 'lt6' ? _because(_sleep, 'Duermes poco') : null,
+      profile?.food == 'messy' || profile?.food == 'fast'
+          ? _because(_food, 'Para ordenar tus comidas')
+          : null,
       likes.contains('gym') ? _because(_workout, 'Te gusta el gym') : null,
       likes.contains('run') ? _because(_workout, 'Quieres moverte') : null,
       likes.contains('food') ? _because(_food, 'Quieres comer bien') : null,
@@ -123,6 +135,16 @@ List<DayTask> dayPlan(GameState game, DateTime now) {
   );
   final mind = _ideas(
     [
+      profile?.goal == 'study'
+          ? _because(_study, 'Tu meta es rendir más')
+          : null,
+      profile?.goal == 'calm' || profile?.stress == 'high'
+          ? _because(_breathe, 'Llevas tensión')
+          : null,
+      profile?.goal == 'learn' ? _because(_lesson, 'Quieres aprender') : null,
+      profile?.phone == 'h4' || profile?.phone == 'h6'
+          ? _because(_focus, 'Usas mucho el móvil')
+          : null,
       likes.contains('study') ? _because(_study, 'Quieres estudiar más') : null,
       obstacle == 'phone' ? _because(_focus, 'El móvil te frena') : null,
       likes.contains('calm') ? _because(_breathe, 'Buscas calma') : null,
@@ -149,8 +171,9 @@ List<DayTask> dayPlan(GameState game, DateTime now) {
         )
       : game.rewarded(id, now);
   // Con poco tiempo, se dice claro cuál es el entreno corto.
-  String title(_Idea i) =>
-      i.id == 'workout' && short ? 'El entreno de 7 minutos' : i.title;
+  String title(_Idea i) => i.id == 'workout' && (short || soft)
+      ? 'El entreno de 7 minutos'
+      : i.title;
   return [
     DayTask('Cuerpo', title(b), b.route, done(b.id), b.why),
     DayTask('Mente', title(m), m.route, done(m.id), m.why),
