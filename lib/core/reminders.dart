@@ -39,7 +39,16 @@ List<Reminder> remindersFor(GameState game, DateTime now) {
   final idle = idleDays(game, now);
   final list = <Reminder>[];
   for (var i = 0; i < 7; i++) {
-    final morning = DateTime(now.year, now.month, now.day + i, 9);
+    final morning = DateTime(
+      now.year,
+      now.month,
+      now.day + i,
+      switch (game.profile?.chrono) {
+        'early' => 7,
+        'late' => 11,
+        _ => 9,
+      },
+    );
     final evening = DateTime(now.year, now.month, now.day + i, 21);
     if (morning.isAfter(now)) {
       list.add(

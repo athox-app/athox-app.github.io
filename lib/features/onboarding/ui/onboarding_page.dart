@@ -17,15 +17,255 @@ import '../../progress/domain/extras.dart';
 import '../../progress/ui/game_controller.dart';
 import '../domain/profile.dart';
 
-const _obstacles = [
-  ('start', '🚪', 'Empezar', 'Me cuesta arrancar'),
-  ('keep', '🔁', 'Ser constante', 'Lo dejo a los pocos días'),
-  ('phone', '📱', 'El móvil', 'Me distraigo y se va el día'),
-  ('time', '⏳', 'El tiempo', 'Siento que no me da la vida'),
-];
-const _last = 6;
+/// Opción de una pregunta: id, emoji, texto y una línea de apoyo.
+typedef Opt = (String, String, String, String);
 
-/// Test de bienvenida: una pregunta por pantalla y un plan a medida al final.
+enum Kind { single, multi, areas, interests, mood, minutes }
+
+class Step {
+  const Step(
+    this.id,
+    this.chapter,
+    this.title,
+    this.kind, {
+    this.options = const [],
+    this.hint = '',
+  });
+  final String id, chapter, title, hint;
+  final Kind kind;
+  final List<Opt> options;
+}
+
+const _na = ('na', '🤐', 'Prefiero no decirlo', '');
+
+/// Las 19 preguntas tras el nombre, en cinco capítulos.
+const quizSteps = [
+  Step(
+    'age',
+    'Tú',
+    '¿En qué franja de edad estás?',
+    Kind.single,
+    hint: 'Solo para adaptar el tono.',
+    options: [
+      ('under16', '🌱', 'Menos de 16', ''),
+      ('teen', '🎒', '16 o 17', ''),
+      ('adult', '🧭', 'De 18 a 59', ''),
+      ('senior', '🌿', '60 o más', ''),
+      _na,
+    ],
+  ),
+  Step(
+    'occupation',
+    'Tú',
+    '¿A qué dedicas tus días?',
+    Kind.single,
+    options: [
+      ('study', '📚', 'Estudio', ''),
+      ('work', '💼', 'Trabajo', ''),
+      ('both', '⚖️', 'Estudio y trabajo', ''),
+      ('home', '🏡', 'Cuido de mi casa o familia', ''),
+      ('other', '✨', 'Otra cosa', ''),
+    ],
+  ),
+  Step(
+    'chrono',
+    'Tú',
+    '¿Cuándo rindes más?',
+    Kind.single,
+    options: [
+      ('early', '🌅', 'Por la mañana', 'Me levanto con energía'),
+      ('day', '☀️', 'Por la tarde', 'Arranco con calma'),
+      ('late', '🌙', 'Por la noche', 'Soy más de noche'),
+    ],
+  ),
+  Step(
+    'areas',
+    'Tus metas',
+    '¿Qué quieres mejorar de tu vida?',
+    Kind.areas,
+    hint: 'Elige hasta 3',
+  ),
+  Step(
+    'interests',
+    'Tus metas',
+    '¿Qué cosas te gustan?',
+    Kind.interests,
+    hint: 'Sin límite',
+  ),
+  Step(
+    'goal',
+    'Tus metas',
+    'Si en 3 meses pudieras cambiar una cosa…',
+    Kind.single,
+    options: [
+      ('fit', '💪', 'Estar en forma', ''),
+      ('study', '🎓', 'Estudiar o trabajar mejor', ''),
+      ('sleep', '😴', 'Dormir y descansar mejor', ''),
+      ('calm', '🧘', 'Sentirme con más calma', ''),
+      ('money', '💰', 'Ahorrar', ''),
+      ('people', '🫂', 'Tener mejor relación con la gente', ''),
+      ('learn', '🧠', 'Aprender algo nuevo', ''),
+      ('create', '🎨', 'Crear o sacar adelante algo mío', ''),
+    ],
+  ),
+  Step(
+    'motivation',
+    'Tus metas',
+    '¿Qué te hace seguir adelante?',
+    Kind.single,
+    options: [
+      ('progress', '📈', 'Ver cómo avanzo', 'Barras, niveles, números'),
+      ('challenge', '🎯', 'Superar retos', 'Me pica un buen desafío'),
+      ('friends', '🤝', 'Hacerlo con otros', 'Amigos, duelos, equipo'),
+      ('calm', '🍃', 'Sentir orden y calma', 'Sin presión'),
+      ('reward', '🎁', 'Los premios', 'Cofres, monedas, cosas nuevas'),
+    ],
+  ),
+  Step(
+    'activity',
+    'Cuerpo',
+    '¿Cuánto te mueves ahora?',
+    Kind.single,
+    options: [
+      ('none', '🛋️', 'Casi nada', 'Me muevo poco'),
+      ('some', '🚶', 'A veces', 'Una vez por semana, más o menos'),
+      ('often', '🏃', 'Bastante', '2 o 3 veces por semana'),
+      ('daily', '🔥', 'Casi a diario', 'Es parte de mi vida'),
+    ],
+  ),
+  Step(
+    'place',
+    'Cuerpo',
+    '¿Dónde prefieres entrenar?',
+    Kind.single,
+    options: [
+      ('home', '🏠', 'En casa', 'Sin material'),
+      ('gym', '🏋️', 'En el gimnasio', ''),
+      ('out', '🌳', 'Al aire libre', ''),
+      ('any', '🙂', 'Me da igual', ''),
+    ],
+  ),
+  Step(
+    'sleep',
+    'Cuerpo',
+    '¿Cuántas horas duermes?',
+    Kind.single,
+    options: [
+      ('lt6', '😵', 'Menos de 6', ''),
+      ('s6', '🥱', 'Entre 6 y 7', ''),
+      ('s7', '🙂', 'Entre 7 y 8', ''),
+      ('s8', '😌', 'Más de 8', ''),
+    ],
+  ),
+  Step(
+    'bedtime',
+    'Cuerpo',
+    '¿A qué hora te sueles acostar?',
+    Kind.single,
+    hint: 'Te avisaré un rato antes.',
+    options: [
+      ('21:30', '🌆', 'Antes de las 22', ''),
+      ('22:30', '🌃', 'Sobre las 22:30', ''),
+      ('23:30', '🌙', 'Sobre las 23:30', ''),
+      ('00:30', '🦉', 'Pasada la medianoche', ''),
+      ('01:30', '🌌', 'Muy tarde', 'Hacia la 1:30 o después'),
+    ],
+  ),
+  Step(
+    'food',
+    'Cuerpo',
+    '¿Cómo comes normalmente?',
+    Kind.single,
+    options: [
+      ('good', '🥗', 'Bastante bien', ''),
+      ('ok', '🍽️', 'Regular', 'Depende del día'),
+      ('messy', '⏱️', 'A trompicones', 'Me salto comidas'),
+      ('fast', '🍔', 'Mucha comida rápida o dulces', ''),
+    ],
+  ),
+  Step(
+    'diet',
+    'Cuerpo',
+    '¿Alguna alergia o algo que no comas?',
+    Kind.multi,
+    hint: 'Puedes elegir varias. Filtra las recetas.',
+    options: [
+      ('gluten', '🌾', 'Sin gluten', ''),
+      ('lactosa', '🥛', 'Sin lactosa', ''),
+      ('frutos secos', '🌰', 'Alergia a frutos secos', ''),
+      ('huevo', '🥚', 'Sin huevo', ''),
+      ('pescado', '🐟', 'Sin pescado', ''),
+      ('carne', '🥩', 'No como carne', ''),
+      ('none', '✅', 'Ninguna', ''),
+    ],
+  ),
+  Step(
+    'mood',
+    'Mente',
+    '¿Cómo te has sentido últimamente?',
+    Kind.mood,
+    hint: 'Nadie más lo ve.',
+  ),
+  Step(
+    'stress',
+    'Mente',
+    '¿Cuánta tensión llevas encima?',
+    Kind.single,
+    options: [
+      ('low', '😌', 'Casi nada', ''),
+      ('some', '😐', 'Lo normal', ''),
+      ('high', '😣', 'Mucha', 'Voy desbordado'),
+      _na,
+    ],
+  ),
+  Step(
+    'obstacle',
+    'Mente',
+    '¿Qué es lo que más te frena?',
+    Kind.single,
+    options: [
+      ('start', '🚪', 'Empezar', 'Me cuesta arrancar'),
+      ('keep', '🔁', 'Ser constante', 'Lo dejo a los pocos días'),
+      ('phone', '📱', 'El móvil', 'Me distraigo y se va el día'),
+      ('time', '⏳', 'El tiempo', 'Siento que no me da la vida'),
+    ],
+  ),
+  Step(
+    'phone',
+    'Mente',
+    '¿Cuánto usas el móvil al día?',
+    Kind.single,
+    options: [
+      ('lt2', '🙂', 'Menos de 2 horas', ''),
+      ('h2', '📱', 'De 2 a 4 horas', ''),
+      ('h4', '😬', 'De 4 a 6 horas', ''),
+      ('h6', '🫠', 'Más de 6 horas', ''),
+    ],
+  ),
+  Step(
+    'minutes',
+    'Tu ritmo',
+    '¿Cuánto tiempo al día te quieres dedicar?',
+    Kind.minutes,
+  ),
+  Step(
+    'tone',
+    'Tu ritmo',
+    '¿Cómo quieres que te hable?',
+    Kind.single,
+    options: [
+      ('soft', '🤍', 'Suave', 'Ánimo y calma'),
+      ('direct', '⚡', 'Directo', 'Sin rodeos, que me exijan'),
+      ('mix', '⚖️', 'Equilibrado', 'Un poco de cada'),
+    ],
+  ),
+];
+
+const _total = 20;
+const _forgeStep = 20;
+const _resultStep = 21;
+
+/// Test de bienvenida: 20 preguntas, una por pantalla, y un plan a medida.
 class OnboardingPage extends ConsumerStatefulWidget {
   const OnboardingPage({super.key, this.onDone});
   final VoidCallback? onDone;
@@ -35,9 +275,7 @@ class OnboardingPage extends ConsumerStatefulWidget {
 
 class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   final _name = TextEditingController();
-  final Set<LifeStat> _areas = {};
-  final Set<String> _interests = {};
-  String _obstacle = '';
+  final _a = <String, Set<String>>{};
   int _minutes = 20;
   int _step = 0;
   bool _saving = false;
@@ -48,12 +286,39 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     super.dispose();
   }
 
+  Set<String> _of(String id) => _a[id] ??= {};
+  String _one(String id) {
+    final v = _a[id]?.firstOrNull ?? '';
+    return v == 'na' ? '' : v;
+  }
+
   PlayerProfile get _profile => PlayerProfile(
     name: _name.text.trim(),
-    areas: _areas.toList(),
-    interests: _interests.toList(),
-    obstacle: _obstacle,
+    areas: [
+      for (final s in LifeStat.values)
+        if (_of('areas').contains(s.name)) s,
+    ],
+    interests: _of('interests').toList(),
+    obstacle: _one('obstacle'),
     minutes: _minutes,
+    age: _one('age'),
+    occupation: _one('occupation'),
+    chrono: _one('chrono'),
+    goal: _one('goal'),
+    motivation: _one('motivation'),
+    activity: _one('activity'),
+    place: _one('place'),
+    sleep: _one('sleep'),
+    bedtime: _one('bedtime'),
+    food: _one('food'),
+    diet: [
+      for (final d in _of('diet'))
+        if (d != 'none') d,
+    ],
+    mood: int.tryParse(_one('mood')) ?? 0,
+    stress: _one('stress'),
+    phone: _one('phone'),
+    tone: _one('tone'),
   );
 
   void _go(int step) {
@@ -67,13 +332,22 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     setState(() => _saving = true);
     final l = AppLocalizations.of(context);
     final overlay = Overlay.of(context, rootOverlay: true);
+    final profile = _profile;
     try {
       await ref
           .read(gameProvider.notifier)
           .setProfile(
-            _profile,
-            missionsFor(_profile, ref.read(gameProvider).level.level),
+            profile,
+            missionsFor(profile, ref.read(gameProvider).level.level),
           );
+      // Lo que contó sobre comida y sueño ya queda puesto.
+      await ref.read(gameProvider.notifier).apply((g) {
+        var next = g.setNote('diet', profile.diet.join(','));
+        if (profile.bedtime.isNotEmpty) {
+          next = next.withBedtime(profile.bedtime);
+        }
+        return next;
+      });
       HapticFeedback.heavyImpact();
       widget.onDone?.call();
     } catch (_) {
@@ -82,18 +356,18 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     }
   }
 
+  bool get _can {
+    if (_step == 0 || _step > _total - 1) return true;
+    final q = quizSteps[_step - 1];
+    return q.kind == Kind.minutes || _of(q.id).isNotEmpty;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final can = switch (_step) {
-      1 => _areas.isNotEmpty,
-      2 => _interests.isNotEmpty,
-      3 => _obstacle.isNotEmpty,
-      _ => true,
-    };
     return PopScope(
       canPop: _step == 0,
       onPopInvokedWithResult: (popped, _) {
-        if (!popped) _go(_step == _last ? 4 : _step - 1);
+        if (!popped) _go(_step == _resultStep ? _total - 1 : _step - 1);
       },
       child: AmbientBackground(
         child: Scaffold(
@@ -102,7 +376,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (_step > 0 && _step < 5) _progress(),
+                if (_step > 0 && _step < _forgeStep) _progress(),
                 Expanded(
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 520),
@@ -121,24 +395,24 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                     child: KeyedSubtree(key: ValueKey(_step), child: _page()),
                   ),
                 ),
-                if (_step != 5)
+                if (_step != _forgeStep)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
                     child: SizedBox(
                       width: double.infinity,
                       child: Pressable(
                         child: FilledButton(
-                          onPressed: !can || _saving
+                          onPressed: !_can || _saving
                               ? null
-                              : _step == _last
+                              : _step == _resultStep
                               ? _finish
                               : () => _go(_step + 1),
                           child: Text(
                             _step == 0
                                 ? 'Comenzar'
-                                : _step == 4
+                                : _step == _total - 1
                                 ? 'Crear mi personaje'
-                                : _step == _last
+                                : _step == _resultStep
                                 ? 'Empezar mi aventura'
                                 : 'Continuar',
                           ),
@@ -163,70 +437,79 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
           tooltip: 'Atrás',
           icon: const Icon(Icons.arrow_back_ios_new, size: 18),
         ),
-        Expanded(child: GlowBar(value: _step / 4, height: 3)),
+        Expanded(child: GlowBar(value: _step / (_total - 1), height: 3)),
       ],
     ),
   );
 
-  Widget _question(String eyebrow, String title, List<Widget> children) =>
-      ListView(
-        padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
-        children: [
-          Eyebrow(eyebrow, color: champagne),
-          const SizedBox(height: 10),
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 34,
-              height: 1.15,
-              fontWeight: FontWeight.w200,
-            ),
-          ),
-          const SizedBox(height: 28),
-          for (final (i, c) in children.indexed) Appear(order: i, child: c),
-        ],
-      );
+  Widget _question(Step q, List<Widget> children) => ListView(
+    padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+    children: [
+      Eyebrow(
+        '${q.chapter} · ${_step + 1} de $_total'.toUpperCase(),
+        color: champagne,
+      ),
+      const SizedBox(height: 10),
+      Text(
+        q.title,
+        style: const TextStyle(
+          fontSize: 32,
+          height: 1.15,
+          fontWeight: FontWeight.w200,
+        ),
+      ),
+      if (q.hint.isNotEmpty) ...[
+        const SizedBox(height: 8),
+        Text(q.hint, style: const TextStyle(color: athoxMuted)),
+      ],
+      const SizedBox(height: 26),
+      for (final (i, c) in children.indexed) Appear(order: i, child: c),
+    ],
+  );
 
-  Widget _page() => switch (_step) {
-    0 => _welcome(),
-    1 => _question('Elige hasta 3', '¿Qué quieres mejorar de tu vida?', [
-      Wrap(
-        alignment: WrapAlignment.center,
-        spacing: 18,
-        runSpacing: 22,
-        children: [for (final s in LifeStat.values) _orb(s)],
-      ),
-    ]),
-    2 => _question('Sin límite', '¿Qué cosas te gustan?', [
-      Wrap(
-        spacing: 10,
-        runSpacing: 12,
-        children: [for (final i in interests) _bubble(i)],
-      ),
-    ]),
-    3 => _question('Sé sincero', '¿Qué es lo que más te frena?', [
-      for (final o in _obstacles) _choice(o),
-    ]),
-    4 => _question('Tu ritmo', '¿Cuánto tiempo al día te quieres dedicar?', [
-      Center(
-        child: DayRing(done: _minutes, total: 90, label: 'minutos'),
-      ),
-      const SizedBox(height: 24),
-      Slider(
-        min: 5,
-        max: 90,
-        divisions: 17,
-        value: _minutes.toDouble(),
-        label: '$_minutes min',
-        onChanged: (v) {
-          if (v.round() != _minutes) HapticFeedback.selectionClick();
-          setState(() => _minutes = v.round());
-        },
-      ),
-    ]),
-    5 => _Forging(onDone: () => _go(_last)),
-    _ => _result(),
-  };
+  Widget _page() {
+    if (_step == 0) return _welcome();
+    if (_step == _forgeStep) return _Forging(onDone: () => _go(_resultStep));
+    if (_step == _resultStep) return _result();
+    final q = quizSteps[_step - 1];
+    return switch (q.kind) {
+      Kind.areas => _question(q, [
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 18,
+          runSpacing: 22,
+          children: [for (final s in LifeStat.values) _orb(s)],
+        ),
+      ]),
+      Kind.interests => _question(q, [
+        Wrap(
+          spacing: 10,
+          runSpacing: 12,
+          children: [for (final i in interests) _bubble(i)],
+        ),
+      ]),
+      Kind.mood => _question(q, [_moodFaces(q)]),
+      Kind.minutes => _question(q, [
+        Center(
+          child: DayRing(done: _minutes, total: 90, label: 'minutos'),
+        ),
+        const SizedBox(height: 24),
+        Slider(
+          min: 5,
+          max: 90,
+          divisions: 17,
+          value: _minutes.toDouble(),
+          label: '$_minutes min',
+          onChanged: (v) {
+            if (v.round() != _minutes) HapticFeedback.selectionClick();
+            setState(() => _minutes = v.round());
+          },
+        ),
+      ]),
+      Kind.single ||
+      Kind.multi => _question(q, [for (final o in q.options) _choice(q, o)]),
+    };
+  }
 
   Widget _welcome() => Center(
     child: SingleChildScrollView(
@@ -259,7 +542,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
           ),
           const SizedBox(height: 14),
           const Text(
-            'Un minuto para conocerte y crear tu plan.',
+            'Veinte preguntas para conocerte y crear un plan que sea solo tuyo.',
             textAlign: TextAlign.center,
             style: TextStyle(color: athoxMuted),
           ),
@@ -298,7 +581,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
 
   Widget _orb(LifeStat s) {
     final l = AppLocalizations.of(context);
-    final on = _areas.contains(s);
+    final on = _of('areas').contains(s.name);
     final color = statColor(s);
     return Semantics(
       button: true,
@@ -308,7 +591,8 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
         onTap: () {
           HapticFeedback.selectionClick();
           setState(() {
-            if (!_areas.remove(s) && _areas.length < 3) _areas.add(s);
+            final set = _of('areas');
+            if (!set.remove(s.name) && set.length < 3) set.add(s.name);
           });
         },
         child: SizedBox(
@@ -358,7 +642,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   }
 
   Widget _bubble(Interest i) {
-    final on = _interests.contains(i.id);
+    final on = _of('interests').contains(i.id);
     return Semantics(
       button: true,
       selected: on,
@@ -366,7 +650,8 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
         onTap: () {
           HapticFeedback.selectionClick();
           setState(() {
-            if (!_interests.remove(i.id)) _interests.add(i.id);
+            final set = _of('interests');
+            if (!set.remove(i.id)) set.add(i.id);
           });
         },
         child: AnimatedContainer(
@@ -393,20 +678,39 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     );
   }
 
-  Widget _choice((String, String, String, String) o) {
-    final on = _obstacle == o.$1;
+  /// Una opción de respuesta. En las de varias, las demás se apagan al elegir
+  /// «Ninguna».
+  Widget _choice(Step q, Opt o) {
+    final set = _of(q.id);
+    final on = set.contains(o.$1);
     return Semantics(
       button: true,
       selected: on,
       child: GestureDetector(
         onTap: () {
           HapticFeedback.selectionClick();
-          setState(() => _obstacle = o.$1);
+          setState(() {
+            if (q.kind == Kind.single) {
+              set
+                ..clear()
+                ..add(o.$1);
+            } else if (o.$1 == 'none') {
+              set
+                ..clear()
+                ..add('none');
+            } else {
+              set.remove('none');
+              if (!set.remove(o.$1)) set.add(o.$1);
+            }
+          });
         },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 300),
           margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.all(20),
+          padding: EdgeInsets.symmetric(
+            horizontal: 20,
+            vertical: o.$4.isEmpty ? 16 : 18,
+          ),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
             color: on ? const Color(0xE6231447) : const Color(0xB30C0C10),
@@ -414,14 +718,15 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
           ),
           child: Row(
             children: [
-              Text(o.$2, style: const TextStyle(fontSize: 30)),
-              const SizedBox(width: 18),
+              Text(o.$2, style: const TextStyle(fontSize: 28)),
+              const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(o.$3, style: const TextStyle(fontSize: 18)),
-                    Text(o.$4, style: const TextStyle(color: athoxMuted)),
+                    Text(o.$3, style: const TextStyle(fontSize: 17)),
+                    if (o.$4.isNotEmpty)
+                      Text(o.$4, style: const TextStyle(color: athoxMuted)),
                   ],
                 ),
               ),
@@ -437,18 +742,91 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     );
   }
 
+  Widget _moodFaces(Step q) {
+    const faces = ['😞', '🙁', '😐', '🙂', '😄'];
+    const names = ['Fatal', 'Flojo', 'Normal', 'Bien', 'Genial'];
+    final set = _of(q.id);
+    return Column(
+      children: [
+        Row(
+          children: [
+            for (var i = 0; i < 5; i++)
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: set.contains('${i + 1}'),
+                  label: names[i],
+                  child: GestureDetector(
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      setState(() {
+                        set
+                          ..clear()
+                          ..add('${i + 1}');
+                      });
+                    },
+                    child: Column(
+                      children: [
+                        AnimatedScale(
+                          scale: set.contains('${i + 1}') ? 1.3 : 1,
+                          duration: const Duration(milliseconds: 350),
+                          curve: Curves.easeOutBack,
+                          child: Text(
+                            faces[i],
+                            style: const TextStyle(fontSize: 38),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(names[i], style: const TextStyle(fontSize: 12)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 24),
+        _choice(q, _na),
+      ],
+    );
+  }
+
+  String _label(String id, String value) {
+    final q = quizSteps.firstWhere((s) => s.id == id);
+    return q.options.where((o) => o.$1 == value).firstOrNull?.$3 ?? '';
+  }
+
+  /// Lo que se ha entendido de la persona, en frases cortas.
+  List<String> _understood(PlayerProfile p) => [
+    if (p.goal.isNotEmpty) 'Tu meta: ${_label('goal', p.goal).toLowerCase()}.',
+    if (p.chrono.isNotEmpty)
+      'Rindes mejor ${_label('chrono', p.chrono).toLowerCase()}.',
+    if (p.sleep.isNotEmpty)
+      'Duermes ${_label('sleep', p.sleep).toLowerCase()} horas.',
+    if (p.activity.isNotEmpty)
+      'Ahora te mueves: ${_label('activity', p.activity).toLowerCase()}.',
+    if (p.diet.isNotEmpty) 'Cuidaremos tus recetas por lo que no comes.',
+    if (p.phone == 'h4' || p.phone == 'h6')
+      'El móvil te quita mucho tiempo: te ayudaré con eso.',
+    if (p.motivation.isNotEmpty)
+      'Te mueve: ${_label('motivation', p.motivation).toLowerCase()}.',
+  ];
+
   Widget _result() {
     final l = AppLocalizations.of(context);
-    final lifeClass = _areas.length >= 3
+    final p = _profile;
+    final areas = p.areas;
+    final lifeClass = areas.length >= 3
         ? LifeClass.polymath
-        : LifeClass.values[(_areas.firstOrNull ?? LifeStat.health).index];
-    final name = _name.text.trim();
-    final tip = switch (_obstacle) {
+        : LifeClass.values[(areas.firstOrNull ?? LifeStat.health).index];
+    final name = p.name;
+    final tip = switch (p.obstacle) {
       'start' => 'Empieza por la más pequeña. Solo una.',
       'keep' => 'Tu racha es tu mayor tesoro: una al día basta.',
       'phone' => 'Haz tu primera misión antes de abrir redes.',
       _ => 'Pocas misiones, pero tuyas. Sin agobios.',
     };
+    final understood = _understood(p);
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
       children: [
@@ -464,10 +842,44 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
         const SizedBox(height: 32),
         const Appear(order: 1, child: _Avatar()),
         const SizedBox(height: 32),
-        const Appear(order: 2, child: Eyebrow('Tu plan', color: champagne)),
-        for (final (i, idea) in planFor(_profile).indexed)
+        if (understood.isNotEmpty) ...[
+          const Appear(
+            order: 2,
+            child: Eyebrow('Esto he entendido de ti', color: champagne),
+          ),
+          const SizedBox(height: 8),
+          for (final line in understood)
+            Appear(
+              order: 2,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text('◆  $line'),
+              ),
+            ),
+          const SizedBox(height: 28),
+        ],
+        if (p.soft)
           Appear(
-            order: 3 + math.min(i, 6),
+            order: 3,
+            child: Container(
+              margin: const EdgeInsets.only(bottom: 28),
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(24),
+                color: const Color(0xFF123B34),
+              ),
+              child: const Text(
+                'Parece que vienes con el depósito bajo. Empezarás con pocas '
+                'misiones y sin prisa. Y si en algún momento lo necesitas, en '
+                'Mente tienes «Lo estoy pasando mal».',
+                style: TextStyle(height: 1.5),
+              ),
+            ),
+          ),
+        const Appear(order: 3, child: Eyebrow('Tu plan', color: champagne)),
+        for (final (i, idea) in planFor(p).indexed)
+          Appear(
+            order: 4 + math.min(i, 5),
             child: ListTile(
               contentPadding: EdgeInsets.zero,
               leading: Text(idea.emoji, style: const TextStyle(fontSize: 26)),
@@ -479,7 +891,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
           ),
         const SizedBox(height: 12),
         Appear(
-          order: 8,
+          order: 9,
           child: Text(
             tip,
             style: const TextStyle(color: athoxMuted, fontSize: 16),

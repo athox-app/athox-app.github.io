@@ -8,6 +8,21 @@ class PlayerProfile {
     this.interests = const [],
     this.obstacle = '',
     this.minutes = 20,
+    this.age = '',
+    this.occupation = '',
+    this.chrono = '',
+    this.goal = '',
+    this.motivation = '',
+    this.activity = '',
+    this.place = '',
+    this.sleep = '',
+    this.bedtime = '',
+    this.food = '',
+    this.diet = const [],
+    this.mood = 0,
+    this.stress = '',
+    this.phone = '',
+    this.tone = '',
   });
   final String name;
   final List<LifeStat> areas;
@@ -15,12 +30,52 @@ class PlayerProfile {
   final String obstacle;
   final int minutes;
 
+  /// El resto del test. Vacío o 0 si no quiso contestar.
+  final String age,
+      occupation,
+      chrono,
+      goal,
+      motivation,
+      activity,
+      place,
+      sleep,
+      bedtime,
+      food,
+      stress,
+      phone,
+      tone;
+  final List<String> diet;
+
+  /// Cómo se siente, del 1 al 5; 0 si no lo dijo.
+  final int mood;
+
+  /// Una época difícil: se empieza con menos presión.
+  bool get soft => (mood > 0 && mood <= 2) || stress == 'high';
+
+  /// Menor de 16: textos más sencillos y nada de competir de entrada.
+  bool get young => age == 'under16';
+
   Map<String, dynamic> toJson() => {
     'name': name,
     'areas': areas.map((a) => a.name).toList(),
     'interests': interests,
     'obstacle': obstacle,
     'minutes': minutes,
+    'age': age,
+    'occupation': occupation,
+    'chrono': chrono,
+    'goal': goal,
+    'motivation': motivation,
+    'activity': activity,
+    'place': place,
+    'sleep': sleep,
+    'bedtime': bedtime,
+    'food': food,
+    'diet': diet,
+    'mood': mood,
+    'stress': stress,
+    'phone': phone,
+    'tone': tone,
   };
   factory PlayerProfile.fromJson(Map<String, dynamic> json) => PlayerProfile(
     name: json['name'] as String,
@@ -30,6 +85,22 @@ class PlayerProfile {
     interests: (json['interests'] as List).cast<String>(),
     obstacle: json['obstacle'] as String,
     minutes: json['minutes'] as int,
+    // Claves nuevas: los perfiles guardados antes no las tienen.
+    age: (json['age'] ?? '') as String,
+    occupation: (json['occupation'] ?? '') as String,
+    chrono: (json['chrono'] ?? '') as String,
+    goal: (json['goal'] ?? '') as String,
+    motivation: (json['motivation'] ?? '') as String,
+    activity: (json['activity'] ?? '') as String,
+    place: (json['place'] ?? '') as String,
+    sleep: (json['sleep'] ?? '') as String,
+    bedtime: (json['bedtime'] ?? '') as String,
+    food: (json['food'] ?? '') as String,
+    diet: ((json['diet'] ?? const []) as List).cast<String>(),
+    mood: (json['mood'] ?? 0) as int,
+    stress: (json['stress'] ?? '') as String,
+    phone: (json['phone'] ?? '') as String,
+    tone: (json['tone'] ?? '') as String,
   );
 }
 
@@ -243,7 +314,7 @@ List<Mission> missionsFor(PlayerProfile profile, [int level = 1]) => [
 /// Primero lo que le gusta dentro de lo que quiere mejorar; cada área elegida
 /// recibe al menos una. Poco tiempo, pocas misiones.
 List<Interest> _routine(PlayerProfile profile) {
-  final limit = profile.minutes <= 15
+  final limit = profile.soft || profile.minutes <= 15
       ? 3
       : profile.minutes <= 40
       ? 4

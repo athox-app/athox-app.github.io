@@ -212,13 +212,41 @@ void main() {
       }
 
       await next('Comenzar');
-      await next('Continuar', 'Mente');
-      await next('Continuar', 'Leer');
-      await next('Continuar', 'El móvil');
-      await next('Crear mi personaje');
+      for (final pick in [
+        'De 18 a 59',
+        'Trabajo',
+        'Por la noche',
+        'Mente',
+        'Leer',
+        'Dormir y descansar',
+        'Superar retos',
+        'A veces',
+        'En casa',
+        'Entre 6 y 7',
+        'Pasada la medianoche',
+        'A trompicones',
+        'Sin lactosa',
+        'Flojo',
+        'Lo normal',
+        'El móvil',
+        'De 4 a 6',
+      ]) {
+        await next('Continuar', pick);
+      }
+      await next('Continuar'); // minutos
+      await next('Crear mi personaje', 'Suave');
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
       await next('Empezar mi aventura');
       expect(done, isTrue);
       expect(repository.game.missions, isNotEmpty);
+      final p = repository.game.profile!;
+      expect(p.age, 'adult');
+      expect(p.diet, ['lactosa']);
+      expect(p.mood, 2);
+      expect(p.soft, isTrue);
+      expect(repository.game.note('diet'), 'lactosa');
+      expect(repository.game.bedtime, '00:30');
       await tester.pumpWidget(const SizedBox());
     });
   }
