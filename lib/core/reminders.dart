@@ -1,3 +1,4 @@
+import '../features/routines/routine.dart';
 import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -95,6 +96,21 @@ List<Reminder> remindersFor(GameState game, DateTime now) {
               decayedForm(game.xp, away),
             ),
     );
+  }
+  for (final r in routinesOf(game)) {
+    if (!r.remind) continue;
+    for (var i = 0; i < 7; i++) {
+      final at = DateTime(now.year, now.month, now.day + i, r.hour, r.minute);
+      if (!at.isAfter(now) || (i == 0 && routineDone(game, r, now))) continue;
+      list.add(
+        Reminder(
+          at,
+          '${r.slot.emoji} ${r.name}',
+          'Son ${r.steps.length} pasos, ${r.minutes} min. Un paso cada vez.',
+          decayedForm(game.xp, idle + i),
+        ),
+      );
+    }
   }
   final bed = game.bedtime?.split(':');
   if (bed != null) {

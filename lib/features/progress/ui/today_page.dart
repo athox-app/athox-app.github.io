@@ -1,4 +1,6 @@
 import 'hub.dart';
+import '../../routines/routine.dart';
+import '../../routines/routines_page.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -74,6 +76,30 @@ class TodayPage extends ConsumerWidget {
         const SizedBox(height: 18),
       ],
       item(const DayCard()),
+      if (routineNow(game, now) case final r?) ...[
+        item(const SizedBox(height: 14)),
+        item(
+          GlowCard(
+            child: Row(
+              children: [
+                Text(r.slot.emoji, style: const TextStyle(fontSize: 28)),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(r.name, style: const TextStyle(fontSize: 17)),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => RoutineRunPage(routine: r),
+                    ),
+                  ),
+                  child: const Text('Empezar'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
       item(const SizedBox(height: 14)),
       item(const Hub()),
       item(const SizedBox(height: 12)),

@@ -113,6 +113,7 @@ void main() {
         '/stuck',
         '/food',
         '/water',
+        '/routines',
         '/sleep',
         '/journal',
         '/study',

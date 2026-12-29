@@ -13,7 +13,14 @@ const routes = [
   '/', '/missions', '/profile', '/wardrobe', '/boss', '/week', '/shop',
   '/focus', '/room', '/mood', '/challenges', '/league', '/account', //
   '/streak', '/evolution', '/letter', '/wrapped', '/duels', '/body', '/mind',
-  '/game', '/workouts', '/breathe', '/stuck', '/food', '/water', '/sleep',
+  '/game',
+  '/workouts',
+  '/breathe',
+  '/stuck',
+  '/food',
+  '/water',
+  '/routines',
+  '/sleep',
   '/journal', '/study', '/support', '/day', '/goals', '/learn', '/review',
 ];
 

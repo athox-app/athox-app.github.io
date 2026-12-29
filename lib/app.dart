@@ -1,3 +1,4 @@
+import 'features/routines/routines_page.dart';
 import 'core/liquid.dart';
 import 'features/grow/grow_pages.dart';
 import 'features/care/breathe_page.dart';
@@ -109,6 +110,7 @@ class _AthoxAppState extends State<AthoxApp> {
       GoRoute(path: '/stuck', builder: (_, _) => const StuckPage()),
       GoRoute(path: '/food', builder: (_, _) => const FoodPage()),
       GoRoute(path: '/water', builder: (_, _) => const WaterPage()),
+      GoRoute(path: '/routines', builder: (_, _) => const RoutinesPage()),
       GoRoute(path: '/sleep', builder: (_, _) => const SleepPage()),
       GoRoute(path: '/journal', builder: (_, _) => const JournalPage()),
       GoRoute(path: '/study', builder: (_, _) => const StudyPage()),

@@ -60,6 +60,12 @@ const doors = {
       'Exámenes, plan y técnicas',
       CupertinoIcons.book_fill,
     ),
+    (
+      '/routines',
+      'Rutinas',
+      'Mañana, tarde y noche',
+      CupertinoIcons.list_bullet_below_rectangle,
+    ),
     ('/focus', 'Foco', 'Temporizador sin móvil', CupertinoIcons.timer),
     ('/mood', 'Ánimo', 'Cómo estás hoy', CupertinoIcons.smiley_fill),
     (
